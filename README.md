@@ -1,0 +1,24 @@
+# Crack-a-Squirl
+
+A touchscreen whack-a-mole arcade game with unhinged squirrels, paper tickets and a prize counter full of silly hammers.
+
+The whole game is one file: `index.html`. Open it in any modern browser to play. There is nothing to install or build.
+
+## How to play
+
+- Each round lasts 45 seconds. Squirrels start slow, then get faster and pop up in groups.
+- Streaks raise each whack from +10 to +50. Swinging at nothing resets the streak.
+- About 1 in 8 pop-ups is a fake-out that can't be hit.
+- Score turns into tickets. **Keep playing** leaves the strip hanging so it grows. **Take tickets** banks it for the prize counter.
+
+Progress saves in the player's own browser.
+
+## Adding art
+
+Put PNGs in the `art` folder, then add their paths to the `ART` list at the top of the script in `index.html`. See [art/README.md](art/README.md).
+
+## Settings
+
+`CFG`, `HAMMERS` and `SQUIRRELS` sit just below the `ART` list. They control round length, speed, fake-out chance, points, ticket rate and prices.
+
+Before sharing the game, set `showArtButton: false`. That hides the "Add my art" screen, which includes the free test tickets.
