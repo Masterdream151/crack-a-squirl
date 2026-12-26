@@ -121,6 +121,7 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 .ham{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transform-origin:88% 88%;will-change:transform}
 .ham svg,.ham img{width:100%;height:100%;object-fit:contain}
 .pop{position:absolute;font:400 27px/1 var(--big);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;transform:translate(-50%,-50%);white-space:nowrap}
+.pop.neg{color:#ff4b3e;-webkit-text-stroke-color:#fff}.pop.good{color:#7dffb0}
 .pop.word{color:var(--yel);font-size:clamp(20px,6.4cqw,34px)}
 #ban{position:absolute;left:0;right:0;top:42%;text-align:center;font:400 clamp(38px,13cqw,80px)/1 var(--big);color:var(--yel);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;opacity:0}
 </style>
@@ -130,7 +131,7 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
   <div id="side">
     <div id="streak"><p><b id="stN">0</b><span>in a row</span></p><div id="pips"><i></i><i></i><i></i><i></i><i></i></div><p id="nextP">Next whack: +10</p></div>
     <div id="res"><h2 id="resH"></h2><p class="q" id="resQ"></p>
-      <dl><div><dt>Score</dt><dd id="rS"></dd></div><div><dt>Bonked</dt><dd id="rB"></dd></div><div><dt>Best streak</dt><dd id="rC"></dd></div><div><dt>Psyched out</dt><dd id="rF"></dd></div></dl>
+      <dl><div><dt>Score</dt><dd id="rS"></dd></div><div><dt>Bonked</dt><dd id="rB"></dd></div><div><dt>Best streak</dt><dd id="rC"></dd></div><div><dt>Fakes dodged</dt><dd id="rF"></dd></div><div><dt>Missed swings</dt><dd id="rM"></dd></div></dl>
       <div id="won">0</div><p>tickets hanging</p></div>
   </div>
   <div id="acts" class="wait"><button class="btn" id="keep">Keep playing<small>Strip stays on the machine</small></button><button class="btn w" id="take">Take tickets<small id="takeS"></small></button></div>
@@ -196,7 +197,7 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
   <i class="awn"></i>
   <h1 id="logo" aria-label="Crack-a-Squirl"></h1>
   <div id="hero"><div id="hham"></div></div>
-  <div id="menu"><p id="note">Bonk the squirrels. Win the tickets. Regret nothing.</p>
+  <div id="menu"><p id="note">Bonk squirrels. Ignore the fake-outs. Wild swings cost points.</p>
     <button class="btn" id="play">Play</button><button class="btn" id="toShop">Prize counter</button><button class="btn w" id="toArt">Add my art</button></div>
 </section>
 <button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v6h4l6 5V5l-6 5z" fill="currentColor"/><path class="wv" d="M18 9.5q2.500 3.500 0 7M21.500 6.500q4.500 6.500 0 13"/><path class="x" d="M18 10l6 6M24 10l-6 6"/></svg></button>
@@ -255,6 +256,8 @@ const CFG = {
   stayUp:     [1500, 880],       // ms a squirrel stays up: start -> end
   maxAtOnce:  [1, 5],            // squirrels up together: start -> end
   tiers: [[0,10],[3,15],[6,25],[10,35],[15,50]],  // [streak needed, points per whack]
+  fakeOutBonus: 20,              // points for NOT swinging at a fake-out
+  missPenalty: 10,               // points lost for any swing that hits nothing (score stops at 0)
   pointsPerTicket: 25,
   minTickets: 3,
   showArtButton: true            // false hides "Add my art" for players
@@ -383,6 +386,8 @@ function hiss(type,f0,f1,dur,v=.3,delay=0,q=1){ if(!AC||save.mute) return; const
 const SND = {
   pop(){ hiss('bandpass',500,2200,.11,.22,0,2); tone('sine',[260,620],.09,.09); },
   fake(){ tone('sawtooth',[380,2600],.07,.09); tone('sawtooth',[2600,300],.1,.09,.09); tone('square',[330,250],.09,.06,.24); tone('square',[330,200],.16,.06,.34); },
+  miss(){ tone('square',[260,120],.16,.13,.03); },
+  dodge(){ tone('triangle',[880,880],.09,.2); tone('triangle',[1320,1320],.16,.2,.08); },
   whiff(){ hiss('bandpass',1500,400,.13,.18,0,1.500); },
   yelp(){ const f=rnd(900,1400); tone('triangle',[f,f*1.700,f*.6],.14,.1,.03); },
   foam(){ tone('sine',[330,85],.14,.75); hiss('lowpass',1200,250,.09,.5); },
@@ -414,7 +419,7 @@ const hero = makeHole($('#hero'),true);
 function dress(){ [...holes,hero].forEach(h=>{ h.sq.className='sq '+save.squirrel+(h.s==='hit'?' hit':''); h.sq.querySelector('.up').innerHTML=upArt(save.squirrel); h.sq.querySelector('.ko').innerHTML=koArt(save.squirrel); });
   document.querySelectorAll('.up').forEach(e=>e.style.height='100%'); $('#hham').innerHTML=hamArt(save.hammer); hams.forEach(h=>h.innerHTML=hamArt(save.hammer)); hover.innerHTML=hamArt(save.hammer); }
 const set = (h,s) => { h.s=s; h.t=0; h.el.dataset.s=s; h.sq.classList.toggle('hit',s==='hit'); };
-function pop(h,stay,fake,rise=170){ h.stay=stay; h.fake=fake; h.rise=fake?80:rise; h.fooled=false; set(h,'rise'); h.el.dataset.fake=fake?1:0; if(fake) SND.fake(); else SND.pop(); }
+function pop(h,stay,fake,rise=170){ h.stay=stay; h.fake=fake; h.rise=fake?80:rise; h.fooled=false; h.judge=fake?450:0; set(h,'rise'); h.el.dataset.fake=fake?1:0; if(fake) SND.fake(); else SND.pop(); }
 function say(h,txt){ h.bub.textContent=txt; h.bub.classList.add('on'); clearTimeout(h.bt); h.bt=setTimeout(()=>h.bub.classList.remove('on'),850); }
 function stepHole(h,dt){
   if(h.s==='down') return; h.t+=dt; let y=h.y, sx=1, sy=1;
@@ -478,41 +483,49 @@ function drawStrip(c,L,now){ if(L<=.01) return; const G=geom(L), n=Math.ceil(G.p
 }
 
 /* ================= ROUND LOGIC ================= */
-const G={ on:false, clock:0, next:0, score:0, streak:0, bestStreak:0, hits:0, fooled:0, escaped:0, paused:false, last:-1 };
+const G={ on:false, clock:0, next:0, score:0, streak:0, bestStreak:0, hits:0, dodged:0, misses:0, escaped:0, paused:false, last:-1 };
 const worth = s => CFG.tiers.reduce((p,[n,v])=>s>=n?v:p,10), tierOf = s => CFG.tiers.reduce((p,[n],i)=>s>=n?i+1:p,0);
 const view = v => { stage.dataset.view=v; };
 function hud(){ $('#score').textContent=G.score; $('#stN').textContent=G.streak; $('#nextP').textContent='Next whack: +'+worth(G.streak+1); const n=G.streak?tierOf(G.streak):0; document.querySelectorAll('#pips i').forEach((p,i)=>p.classList.toggle('on',i<n)); }
 function wallet(n=save.wallet){ $('#walN').textContent=$('#shopN').textContent=Math.round(n); }
 function banner(t,ms){ const b=$('#ban'); b.textContent=t; b.getAnimations().forEach(a=>a.cancel()); b.animate([{transform:'scale(.2) rotate(-8deg)',opacity:0},{transform:'scale(1.150) rotate(-4deg)',opacity:1,offset:.2},{transform:'scale(1) rotate(-4deg)',opacity:1,offset:.8},{transform:'scale(1.400) rotate(-4deg)',opacity:0}],{duration:ms}); }
 let busy=false;
-async function startRound(){ if(busy) return; busy=true; closeSheets(); Object.assign(G,{on:false,clock:0,next:300,score:0,streak:0,bestStreak:0,hits:0,fooled:0,escaped:0,last:-1,sec:CFG.roundSeconds}); holes.forEach(h=>{ set(h,'down'); h.y=0; h.sq.style.transform='translateY(110%)'; });
+async function startRound(){ if(busy) return; busy=true; closeSheets(); Object.assign(G,{on:false,clock:0,next:300,score:0,streak:0,bestStreak:0,hits:0,dodged:0,misses:0,escaped:0,last:-1,sec:CFG.roundSeconds}); holes.forEach(h=>{ set(h,'down'); h.y=0; h.judge=0; h.sq.style.transform='translateY(110%)'; });
   hud(); $('#time').classList.remove('low'); $('#timeN').textContent=CFG.roundSeconds; $('#bar').style.transform='none'; view('play'); await wait(350); banner('Ready?',800); SND.ready(); await wait(800); banner('Whack!',600); SND.go(); await wait(280); G.on=true; busy=false; if(document.hidden) pause(); }
 function tickRound(dt){
   G.clock+=dt; const T=CFG.roundSeconds*1000, p=clamp(G.clock/T,0,1), left=Math.ceil((T-G.clock)/1000);
   $('#bar').style.transform=`scaleX(${1-p})`;
   if(left!==G.sec&&left>=0){ G.sec=left; $('#timeN').textContent=left; $('#time').classList.toggle('low',left<=10); if(left<=10&&left>0) SND.low(); }
   if(p>=1) return endRound();
+  holes.forEach(h=>{ if(h.judge>0&&(h.judge-=dt)<=0) settle(h); });
   G.next-=dt;
   if(G.next<=0){ const up=holes.filter(h=>h.s==='rise'||h.s==='up').length, cap=Math.floor(lerp(CFG.maxAtOnce[0],CFG.maxAtOnce[1]+.99,Math.pow(p,1.150)));
-    if(up<cap){ const free=holes.map((h,i)=>i).filter(i=>holes[i].s==='down'&&i!==G.last); if(free.length){ const i=pick(free); G.last=i; pop(holes[i],lerp(...CFG.stayUp,p)*rnd(.88,1.120),Math.random()<CFG.fakeOutChance,lerp(210,115,p)); }
+    if(up<cap){ const free=holes.map((h,i)=>i).filter(i=>holes[i].s==='down'&&!(holes[i].judge>0)&&i!==G.last); if(free.length){ const i=pick(free); G.last=i; pop(holes[i],lerp(...CFG.stayUp,p)*rnd(.88,1.120),Math.random()<CFG.fakeOutChance,lerp(210,115,p)); }
       G.next=lerp(...CFG.spawnEvery,p)*rnd(.8,1.200); } else G.next=60; }
 }
-function whack(e){ if(!G.on||G.paused) return; e.preventDefault(); mouse=e.pointerType==='mouse'; const x=e.clientX-box.left, y=e.clientY-box.top; let best=null, bd=1e9, fake=null;
-  for(const h of holes){ const r=rel(h.el), d=Math.hypot(x-(r.x+r.w/2),(y-(r.y+r.h*.45))*.9); if(canHit(h)&&d<Math.max(hw*.78,44)&&d<bd){ best=h; bd=d; } if(h.fake&&d<hw*.8&&(h.s!=='down'||h.t<250)) fake=h; }
+// a fake-out is over: pay the bonus if the player kept their cool
+function settle(h){ h.judge=0; if(h.fooled) return; G.dodged++; G.score+=CFG.fakeOutBonus; hud(); SND.dodge(); const r=rel(h.el); text(r.x+r.w/2,r.y+r.h*.62,'+'+CFG.fakeOutBonus,'good',850,40); }
+function miss(x,y){ G.misses++; const lost=Math.min(G.score,CFG.missPenalty); G.score-=lost; text(x,y-26,lost?'-'+lost:'Miss!','neg',750,34); SND.miss(); }
+function whack(e){ if(!G.on||G.paused) return; e.preventDefault(); mouse=e.pointerType==='mouse'; const x=e.clientX-box.left, y=e.clientY-box.top; let best=null, bd=1e9, fake=null, dazed=false;
+  for(const h of holes){ const r=rel(h.el), d=Math.hypot(x-(r.x+r.w/2),(y-(r.y+r.h*.45))*.9); if(canHit(h)&&d<Math.max(hw*.78,44)&&d<bd){ best=h; bd=d; } if(h.judge>0&&d<hw*.8) fake=h; if(h.s==='hit'&&d<hw*.8) dazed=true; }
   if(best){ const r=rel(best.el), hx=r.x+r.w/2, hy=r.y+r.h*lerp(.5,.12,best.y), H=HM(); set(best,'hit'); G.hits++; G.streak++; G.bestStreak=Math.max(G.bestStreak,G.streak); const v=worth(G.streak); G.score+=v; hud();
     swing(hx,hy,hw*1.300); SND[H.id](); SND.yelp(); burst(hx,hy,H.fx,H.fx==='splash'?22:14); shake(field,H.shake+Math.min(4,G.streak*.3)); strip.kick=1; try{ navigator.vibrate?.(18); }catch(_){}
     text(hx,hy-hw*.32,'+'+v); if(Math.random()<.45) text(hx+rnd(-20,20),hy+hw*.42,H.word,'word',560,18);
     const t=CFG.tiers.findIndex(([n])=>n===G.streak&&n>0); if(t>0){ SND.tier(t); text(SW/2,field.offsetTop+field.offsetHeight*.5,`${G.streak} in a row!`,'word',950,50); }
-  } else { swing(x,y,hw*1.300); SND.whiff(); if(fake&&!fake.fooled){ fake.fooled=true; G.fooled++; if(fake.s==='fall'||fake.s==='down') say(fake,'Too slow!'); } else if(!fake&&G.streak){ if(G.streak>2) text(x,y-30,'Streak lost','',700); G.streak=0; hud(); } }
+  } else { swing(x,y,hw*1.300); SND.whiff(); if(dazed) return; // second swing at a squirrel you just bonked is free
+    miss(x,y);
+    if(fake){ if(!fake.fooled&&(fake.s==='fall'||fake.s==='down')) say(fake,'Too slow!'); fake.fooled=true; }
+    else if(G.streak){ if(G.streak>2) text(x,y+14,'Streak lost','',750,20); G.streak=0; }
+    hud(); }
 }
 field.addEventListener('pointerdown',whack);
 field.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; mouse=true; hover.style.opacity=stage.dataset.view==='play'?1:0; hover.style.transform='rotate(30deg)'; place(hover,e.clientX-box.left,e.clientY-box.top,hw*1.300*HM().scale); });
 field.addEventListener('pointerleave',()=>hover.style.opacity=0);
 
 const LINES=[[0,'Were you even trying?','The squirrels are writing a song about this.'],[300,'Mild squirrel damage','They have filed a polite complaint.'],[700,'Certified bonker','The squirrel union would like a word.'],[1200,'Rodent menace','Local acorns have never felt safer.'],[1800,'Absolutely unhinged','You and the squirrels have the same eyes now.']];
-async function endRound(){ G.on=false; busy=true; hover.style.opacity=0; $('#timeN').textContent='0'; $('#time').classList.remove('low'); holes.forEach(h=>{ if(h.s==='rise'||h.s==='up') set(h,'fall'); }); SND.end(); banner("Time's up!",1300);
+async function endRound(){ holes.forEach(h=>{ if(h.judge>0) settle(h); }); G.on=false; busy=true; hover.style.opacity=0; $('#timeN').textContent='0'; $('#time').classList.remove('low'); holes.forEach(h=>{ if(h.s==='rise'||h.s==='up') set(h,'fall'); }); SND.end(); banner("Time's up!",1300);
   const won=Math.max(CFG.minTickets,Math.floor(G.score/CFG.pointsPerTicket)), rec=G.score>save.best, before=save.hanging; if(rec) save.best=G.score; save.hanging+=won; store();
-  const l=LINES.reduce((p,x)=>G.score>=x[0]?x:p); $('#resH').textContent=l[1]; $('#resQ').textContent=(rec&&G.score?'New high score! ':'')+l[2]; $('#rS').textContent=G.score; $('#rB').textContent=G.hits; $('#rC').textContent=G.bestStreak; $('#rF').textContent=G.fooled; $('#won').textContent=before; $('#takeS').textContent=`Bank ${save.hanging} and go shopping`;
+  const l=LINES.reduce((p,x)=>G.score>=x[0]?x:p); $('#resH').textContent=l[1]; $('#resQ').textContent=(rec&&G.score?'New high score! ':'')+l[2]; $('#rS').textContent=G.score; $('#rB').textContent=G.hits; $('#rC').textContent=G.bestStreak; $('#rF').textContent=G.dodged; $('#rM').textContent=G.misses; $('#won').textContent=before; $('#takeS').textContent=`Bank ${save.hanging} and go shopping`;
   await wait(1250); $('#acts').classList.add('wait'); view('result'); await wait(650);
   const per=clamp(3000/won,32,95); // ticket feed with the chattering ticks
   for(let i=1;i<=won;i++){ const a=before+i-1, t0=performance.now(); SND.tick(i); $('#won').textContent=before+i; await new Promise(r=>{ const f=n=>{ const q=clamp((n-t0)/per,0,1); strip.len=a+Math.min(1,q*1.400); q<1?requestAnimationFrame(f):r(); }; requestAnimationFrame(f); setTimeout(r,per+400); }); }
@@ -542,7 +555,7 @@ function frame(now){ const dt=Math.min(50,now-lastT); lastT=now; const v=stage.d
 /* ================= TITLE, SHOP, ART SLOTS ================= */
 const letters=(t,c)=>`<span class="${c}" aria-hidden="true">${[...t].map((l,i)=>`<span style="transform:rotate(${[-6,4,-3,6,-5,3,-4,5][i%8]}deg) translateY(${[2,-4,3,-2,4,-3,1,-2][i%8]}%)">${l}</span>`).join('')}</span>`;
 $('#logo').innerHTML=letters('Crack-a','l1')+'<br>'+letters('Squirl','l2');
-function note(){ $('#note').textContent = save.hanging ? `${save.hanging} tickets still hanging from the machine` : save.best ? `High score: ${save.best}` : 'Bonk the squirrels. Win the tickets. Regret nothing.'; }
+function note(){ $('#note').textContent = save.hanging ? `${save.hanging} tickets still hanging from the machine` : save.best ? `High score: ${save.best}` : 'Bonk squirrels. Ignore the fake-outs. Wild swings cost points.'; }
 $('#play').onclick=()=>{ SND.ui(); startRound(); };
 hero.el.addEventListener('pointerdown',e=>{ e.preventDefault(); mouse=false; const r=rel(hero.el), x=r.x+r.w/2, y=r.y+r.h*.12; if(!canHit(hero)) return; set(hero,'hit'); heroNext=650; SND[save.hammer](); SND.yelp(); swing(x,y,r.w*.9); burst(x,y,HM().fx,20,1.300); text(x,y+r.h*.1,HM().word,'word',800); shake($('#title'),HM().shake); });
 const closeSheets=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));

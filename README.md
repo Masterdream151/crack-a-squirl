@@ -8,7 +8,8 @@ The whole game is one file: `index.html`. Open it in any modern browser to play.
 
 - Each round lasts 45 seconds. Squirrels start slow, then get faster and pop up in groups.
 - Streaks raise each whack from +10 to +50. Swinging at nothing resets the streak.
-- About 1 in 8 pop-ups is a fake-out that can't be hit.
+- About 1 in 8 pop-ups is a fake-out that can't be hit. Leave it alone for +20.
+- Any swing that hits nothing costs 10 points. The score can't go below 0.
 - Score turns into tickets. **Keep playing** leaves the strip hanging so it grows. **Take tickets** banks it for the prize counter.
 
 Progress saves in the player's own browser.
