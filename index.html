@@ -132,8 +132,9 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 #res dl{margin:0;display:grid;gap:8px}
 #res dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px dashed #7b35a3;padding-bottom:4px}
 #res dt{font-size:15px}#res dd{margin:0;font:400 19px/1 var(--big)}
-#won{margin-top:16px;font:400 clamp(40px,14cqw,68px)/1 var(--big);color:var(--yel);text-shadow:0 4px 0 var(--ink)}
-#won+p{margin:2px 0 0;font-size:15px}
+#wonP{margin:14px 0 0;font-size:15px;line-height:1.1}#won{font:400 clamp(36px,12cqw,60px)/1 var(--big);color:var(--yel);text-shadow:0 4px 0 var(--ink);margin-right:4px}
+#send{margin-top:10px;width:100%;min-height:46px;padding:5px 8px;font-size:clamp(14px,3.8cqw,18px);background:var(--pink);display:flex;align-items:center;justify-content:center;gap:8px}#send svg{width:18px;height:20px;flex:none}
+@container(max-height:610px){#res dl div:nth-child(n+4){display:none}}
 #acts{position:absolute;inset:auto 12px 18px;display:none;grid-template-columns:1fr 1fr;gap:12px;z-index:1}
 [data-view=result] #acts{display:grid}
 #acts .btn{min-height:80px}#acts.wait .btn{visibility:hidden}
@@ -153,7 +154,8 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
     <div id="streak"><p><b id="stM">x1</b><span id="stN">0 in a row</span></p><div id="pips"><i></i><i></i><i></i><i></i><i></i></div><p id="nextP">5 more for +5 seconds</p></div>
     <div id="res"><h2 id="resH"></h2><p class="q"><b id="resB"></b><span id="resQ"></span></p>
       <dl><div><dt>Score</dt><dd id="rS"></dd></div><div><dt>Bonked</dt><dd id="rB"></dd></div><div><dt>Streak</dt><dd id="rC"></dd></div><div><dt>Fakes dodged</dt><dd id="rF"></dd></div><div><dt>Missed swings</dt><dd id="rM"></dd></div><div><dt>Bombs hit</dt><dd id="rX"></dd></div></dl>
-      <div id="won">0</div><p>tickets hanging</p></div>
+      <p id="wonP"><b id="won">0</b> tickets hanging</p>
+      <button class="btn" id="send"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 14V2M5.500 6L10 1.500 14.500 6M5 10H2.500v10.500h15V10H15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sendL" role="status">Send score</span></button></div>
   </div>
   <div id="acts" class="wait"><button class="btn" id="keep">Keep playing<small>Strip stays on the machine</small></button><button class="btn w" id="take">Take tickets<small id="takeS"></small></button></div>
 </section>
@@ -210,10 +212,11 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 @media(orientation:landscape) and (max-height:560px){
 #stage{width:100vw}#field{inset:72px 42% 0 0}#hud{right:42%;grid-template-columns:auto 1fr auto}#hud>i:first-of-type{display:none}
 #machine,[data-view=result] #machine{left:58%;height:100%;border-left:5px solid var(--ink);border-top:0}#side{padding-top:56px}#plate{top:12px}
-[data-view=result] #res .q,[data-view=result] #res dl{display:none}[data-view=result] #floor{bottom:104px}[data-view=result] #machine::after{height:100px}#acts .btn{min-height:70px;font-size:15px}#acts{bottom:12px}
+[data-view=result] #res .q,[data-view=result] #res dl{display:none}#res h2{font-size:21px;margin:0 40px 4px 0}#won{font-size:34px}[data-view=result] #side{padding-top:16px}#send{font-size:15px}[data-view=result] #floor{bottom:104px}[data-view=result] #machine::after{height:100px}#acts .btn{min-height:70px;font-size:15px}#acts{bottom:12px}
 #title{display:none;flex-wrap:wrap}[data-view=title] #title{display:grid;grid-template:34px auto 1fr/1fr 1fr}.awn{grid-column:1/-1;justify-self:stretch}#logo{font-size:8.6cqw}#hero{grid-area:2/2/4/3;justify-self:stretch;align-self:stretch}#menu{background:none;align-self:end;justify-self:stretch;gap:10px}#play{min-height:56px}}
 #resB{color:var(--yel)}#res dd{white-space:nowrap}
-@container(max-height:790px){#res .q span{display:none}#res .q{margin-bottom:8px}#res dl{gap:5px}#won{margin-top:10px;font-size:clamp(36px,12cqw,60px)}}
+@container(max-height:790px){#res .q span{display:none}#res .q{margin-bottom:8px}#res dl{gap:5px}#wonP{margin-top:8px}}
+@container(max-height:720px){#res dl div:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){.idle,.spk,.bulbs,#hham,#time b,.sheet.on{animation:none!important}#machine{transition:none}}
 </style>
 <section id="title">
@@ -295,6 +298,7 @@ const CFG = {
   missPenalty: 10,               // points lost for any swing that hits nothing (score stops at 0)
   pointsPerTicket: 50,
   minTickets: 3,
+  shareLink: 'https://masterdream151.github.io/crack-a-squirl/', // sent along with the score
 // "Add my art" is hidden on the public GitHub site. Add #art to the end of the address to show it.
   showArtButton: !location.hostname.endsWith('.github.io') || location.hash === '#art'
 };
@@ -608,6 +612,14 @@ $('#take').onclick=async()=>{ if(busy||!save.hanging) return; busy=true; $('#act
   const c=Math.min(n,34), w=rel($('#wal')); let got=0; strip.len=0; strip.tear=0;
   for(let i=0;i<c;i++){ const q=i/c; strip.fly.push({ x:g.x+rnd(-8,8), y:lerp(g.floor-10,g.y0+20,q), tx:w.x+w.w/2, ty:w.y+w.h/2, t:-i*.028, d:.55, w:g.w, r:rnd(-3,3), i, done(){ got++; wallet(from+n*got/c); SND.bank(got); $('#wal').animate([{transform:'scale(1.180)'},{transform:'none'}],{duration:120}); } }); }
   $('#won').textContent='0'; await wait(c*28+780); wallet(); await wait(250); view('title'); note(); busy=false; openShop('hammers'); };
+
+/* ---- Send my score: the phone's own share menu, or copy to the clipboard where there isn't one ---- */
+let sendT;
+const sendSay = t => { $('#sendL').textContent=t; clearTimeout(sendT); sendT=setTimeout(()=>$('#sendL').textContent='Send score',2600); };
+const scoreText = () => `I scored ${G.score.toLocaleString('en-US')} on Crack-a-Squirl`+(G.bestStreak>=5?` with ${G.bestStreak} bonks in a row`:'')+'. Think you can beat me?';
+$('#send').onclick=async()=>{ SND.ui(); const text=scoreText(), url=CFG.shareLink;
+  if(navigator.share){ try{ await navigator.share({title:'Crack-a-Squirl',text,url}); return; }catch(e){ if(e.name==='AbortError'||e.name==='InvalidStateError') return; } } // closed the menu, or it is already open
+  try{ await navigator.clipboard.writeText(text+' '+url); sendSay('Copied, now paste it'); }catch(e){ sendSay("Couldn't share here"); } };
 
 /* ================= MAIN LOOP ================= */
 let lastT=performance.now(), heroNext=300;

@@ -16,6 +16,8 @@ The whole game is one file: `index.html`. Open it in any modern browser to play.
 - Any swing that hits nothing costs 10 points. The score can't go below 0.
 - Score turns into tickets. **Keep playing** leaves the strip hanging so it grows. **Take tickets** banks it for the prize counter.
 
+**Send score** opens the phone's share menu with the score and a link to the game. Where there is no share menu, it copies the message instead.
+
 Progress saves in the player's own browser.
 
 ## Adding art
