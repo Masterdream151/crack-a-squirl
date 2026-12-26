@@ -6,6 +6,12 @@
 <meta name="claude:search" content="Crack-a-Squirl is a touchscreen whack-a-mole arcade game with wild-eyed, toothy cartoon squirrels in a loud retro carnival cabinet. Players bonk squirrels for 45 seconds, build streaks, watch paper tickets feed out of a machine, then keep playing or tear them off to buy silly hammers and squirrel skins. It has slots for custom PNG character art.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#c4122b">
+<meta name="description" content="Bonk unhinged squirrels, win arcade tickets, buy ridiculous hammers. Free to play in your browser.">
+<meta property="og:title" content="Crack-a-Squirl">
+<meta property="og:description" content="Bonk unhinged squirrels, win arcade tickets, buy ridiculous hammers.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b8632a'/%3E%3Cg stroke='%232a0a35' stroke-width='3'%3E%3Ccircle cx='20' cy='23' r='12' fill='%23fff'/%3E%3Ccircle cx='44' cy='23' r='13' fill='%23fff'/%3E%3Cpath d='M12 39h40q-2 19-20 19T12 39z' fill='%237a1230'/%3E%3Cpath d='M24 39h8v13h-8zM32 39h8v13h-8z' fill='%23fff'/%3E%3C/g%3E%3Ccircle cx='23' cy='25' r='3'/%3E%3Ccircle cx='41' cy='20' r='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Grandstander:wght@500;700;800;900&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2a0a35;--red:#e3202f;--deep:#a80f2a;--orange:#ff8a1c;--yel:#ffd326;--teal:#14b8ad;--teal2:#0d9c97;--plum:#4a1668;--plum2:#350d4e;--pink:#ff4d94;--white:#fffaf0;
@@ -260,7 +266,8 @@ const CFG = {
   missPenalty: 10,               // points lost for any swing that hits nothing (score stops at 0)
   pointsPerTicket: 25,
   minTickets: 3,
-  showArtButton: true            // false hides "Add my art" for players
+// "Add my art" is hidden on the public GitHub site. Add #art to the end of the address to show it.
+  showArtButton: !location.hostname.endsWith('.github.io') || location.hash === '#art'
 };
 const HAMMERS = [
   { id:'foam',    name:'Foam mallet',        price:0,   word:'Bonk!',    fx:'star',    scale:1,    shake:4,  text:'Standard issue. Legally a toy.' },

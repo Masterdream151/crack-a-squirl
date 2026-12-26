@@ -2,6 +2,8 @@
 
 A touchscreen whack-a-mole arcade game with unhinged squirrels, paper tickets and a prize counter full of silly hammers.
 
+**Play it here: https://masterdream151.github.io/crack-a-squirl/**
+
 The whole game is one file: `index.html`. Open it in any modern browser to play. There is nothing to install or build.
 
 ## How to play
@@ -22,4 +24,4 @@ Put PNGs in the `art` folder, then add their paths to the `ART` list at the top 
 
 `CFG`, `HAMMERS` and `SQUIRRELS` sit just below the `ART` list. They control round length, speed, fake-out chance, points, ticket rate and prices.
 
-Before sharing the game, set `showArtButton: false`. That hides the "Add my art" screen, which includes the free test tickets.
+The "Add my art" screen, which includes free test tickets, is hidden on the public site. Add `#art` to the end of the address to show it.
