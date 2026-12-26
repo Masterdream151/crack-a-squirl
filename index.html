@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Crack-a-Squirl</title>
-<meta name="claude:search" content="Crack-a-Squirl is a touchscreen whack-a-mole arcade game with wild-eyed, toothy cartoon squirrels in a loud retro carnival cabinet. Players bonk squirrels for 45 seconds, build streaks, watch paper tickets feed out of a machine, then keep playing or tear them off to buy silly hammers and squirrel skins. It has slots for custom PNG character art.">
+<meta name="claude:search" content="Crack-a-Squirl is a touchscreen whack-a-mole arcade game with wild-eyed, toothy cartoon squirrels in a loud retro carnival cabinet. Players bonk squirrels against a 45-second clock, build streak multipliers that add time, dodge stuffed dynamite dummies, watch paper tickets feed out of a machine, then keep playing or tear them off to buy silly hammers and squirrel skins. It has slots for custom PNG character art.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#c4122b">
 <meta name="description" content="Bonk unhinged squirrels, win arcade tickets, buy ridiculous hammers. Free to play in your browser.">
@@ -59,6 +59,11 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 .sq svg,.sq img{width:100%;height:100%;object-fit:contain;object-position:bottom}
 .idle{position:absolute;inset:0;transform-origin:50% 100%}
 .ko{display:none}.hit .ko{display:block}.hit .up{display:none}.ko{position:relative;height:100%}
+.bup,.bko{display:none;height:100%}.isbomb .up,.isbomb .ko,.hit.isbomb .ko,.isbomb.hit .bup{display:none}.isbomb .bup,.isbomb.hit .bko{display:block}
+.sq.isbomb .idle{animation:tick .28s steps(2) infinite alternate}@keyframes tick{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.spk{transform-box:fill-box;transform-origin:center;animation:spk .16s steps(2) infinite}@keyframes spk{from{transform:scale(.8)}to{transform:scale(1.25) rotate(30deg)}}
+[data-hot] #field{background:var(--orange) repeating-conic-gradient(from 6deg at 50% 50%,#ff8a1c 0 15deg,#ffa52e 15deg 30deg)}[data-hot] .pit,[data-hot] .lip{--orange:#ff4d94}
+#flash{position:absolute;inset:0;background:#fff3c4;opacity:0}
 .ko .stars{position:absolute;left:0;top:0;width:100%;height:40%}
 .classic .idle{animation:wig .5s ease-in-out infinite alternate}
 .caffeinated .idle{animation:jit .09s linear infinite}
@@ -119,7 +124,7 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 #streak p{margin:0;font-size:15px}#streak b{font:400 34px/1 var(--big);color:var(--yel)}
 #streak b+span{font-size:16px;margin-left:6px}
 #pips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-#pips i{height:13px;border-radius:4px;border:2px solid var(--ink);background:#1c0429}#pips i.on{background:var(--pink)}#pips i.on:last-child{background:var(--yel)}
+#pips i{height:13px;border-radius:4px;border:2px solid var(--ink);background:#1c0429}#pips i.on{background:var(--pink)}[data-hot] #pips i.on{background:var(--yel)}[data-hot] #streak b{color:#ff8a1c}
 #res{display:none}
 [data-view=result] #res{display:block}[data-view=result] #streak{display:none}
 #res h2{font:400 clamp(21px,6.4cqw,32px)/1.05 var(--big);margin:0 0 8px;color:#fff}
@@ -145,15 +150,15 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
   <div id="plate">Tickets<i id="slot"></i></div>
   <i id="floor"></i>
   <div id="side">
-    <div id="streak"><p><b id="stN">0</b><span>in a row</span></p><div id="pips"><i></i><i></i><i></i><i></i><i></i></div><p id="nextP">Next whack: +10</p></div>
-    <div id="res"><h2 id="resH"></h2><p class="q" id="resQ"></p>
-      <dl><div><dt>Score</dt><dd id="rS"></dd></div><div><dt>Bonked</dt><dd id="rB"></dd></div><div><dt>Best streak</dt><dd id="rC"></dd></div><div><dt>Fakes dodged</dt><dd id="rF"></dd></div><div><dt>Missed swings</dt><dd id="rM"></dd></div></dl>
+    <div id="streak"><p><b id="stM">x1</b><span id="stN">0 in a row</span></p><div id="pips"><i></i><i></i><i></i><i></i><i></i></div><p id="nextP">5 more for +5 seconds</p></div>
+    <div id="res"><h2 id="resH"></h2><p class="q"><b id="resB"></b><span id="resQ"></span></p>
+      <dl><div><dt>Score</dt><dd id="rS"></dd></div><div><dt>Bonked</dt><dd id="rB"></dd></div><div><dt>Streak</dt><dd id="rC"></dd></div><div><dt>Fakes dodged</dt><dd id="rF"></dd></div><div><dt>Missed swings</dt><dd id="rM"></dd></div><div><dt>Bombs hit</dt><dd id="rX"></dd></div></dl>
       <div id="won">0</div><p>tickets hanging</p></div>
   </div>
   <div id="acts" class="wait"><button class="btn" id="keep">Keep playing<small>Strip stays on the machine</small></button><button class="btn w" id="take">Take tickets<small id="takeS"></small></button></div>
 </section>
 <canvas id="fx"></canvas>
-<div id="top" aria-hidden="true"><div id="ban"></div></div>
+<div id="top" aria-hidden="true"><div id="flash"></div><div id="ban"></div></div>
 
 <style>
 /* ---------- title poster ---------- */
@@ -207,13 +212,15 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 #machine,[data-view=result] #machine{left:58%;height:100%;border-left:5px solid var(--ink);border-top:0}#side{padding-top:56px}#plate{top:12px}
 [data-view=result] #res .q,[data-view=result] #res dl{display:none}[data-view=result] #floor{bottom:104px}[data-view=result] #machine::after{height:100px}#acts .btn{min-height:70px;font-size:15px}#acts{bottom:12px}
 #title{display:none;flex-wrap:wrap}[data-view=title] #title{display:grid;grid-template:34px auto 1fr/1fr 1fr}.awn{grid-column:1/-1;justify-self:stretch}#logo{font-size:8.6cqw}#hero{grid-area:2/2/4/3;justify-self:stretch;align-self:stretch}#menu{background:none;align-self:end;justify-self:stretch;gap:10px}#play{min-height:56px}}
-@media(prefers-reduced-motion:reduce){.idle,.bulbs,#hham,#time b,.sheet.on{animation:none!important}#machine{transition:none}}
+#resB{color:var(--yel)}#res dd{white-space:nowrap}
+@container(max-height:790px){#res .q span{display:none}#res .q{margin-bottom:8px}#res dl{gap:5px}#won{margin-top:10px;font-size:clamp(36px,12cqw,60px)}}
+@media(prefers-reduced-motion:reduce){.idle,.spk,.bulbs,#hham,#time b,.sheet.on{animation:none!important}#machine{transition:none}}
 </style>
 <section id="title">
   <i class="awn"></i>
   <h1 id="logo" aria-label="Crack-a-Squirl"></h1>
   <div id="hero"><div id="hham"></div></div>
-  <div id="menu"><p id="note">Bonk squirrels. Ignore the fake-outs. Wild swings cost points.</p>
+  <div id="menu"><p id="note">Streaks win points and time. Don't hit the dynamite!</p>
     <button class="btn" id="play">Play</button><button class="btn" id="toShop">Prize counter</button><button class="btn w" id="toArt">Add my art</button></div>
 </section>
 <button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v6h4l6 5V5l-6 5z" fill="currentColor"/><path class="wv" d="M18 9.5q2.500 3.500 0 7M21.500 6.500q4.500 6.500 0 13"/><path class="x" d="M18 10l6 6M24 10l-6 6"/></svg></button>
@@ -259,6 +266,7 @@ const ART = {
     florida:     { up: '', bonked: '' },
     burnout:     { up: '', bonked: '' }
   },
+  bomb: { up: '', bonked: '' },   // stuffed squirrel with dynamite: popped up, exploding
   hammers: { foam: '', claw: '', sledge: '', news: '', chancla: '', trout: '', binder: '', chicken: '' }
 };
 
@@ -271,10 +279,21 @@ const CFG = {
   spawnEvery: [1050, 260],       // ms between spawns: round start -> end
   stayUp:     [1500, 880],       // ms a squirrel stays up: start -> end
   maxAtOnce:  [1, 5],            // squirrels up together: start -> end
-  tiers: [[0,10],[3,15],[6,25],[10,35],[15,50]],  // [streak needed, points per whack]
+  pointsPerHit: 10,
+  // streak multiplier: [hits in a row, multiplier]
+  tiers: [[0,1],[5,1.5],[10,2],[15,3],[20,5],[30,8]],
+  timeBonusEvery: 5,             // every this many hits in a row...
+  timeBonus: 5,                  // ...adds this many seconds
+  maxClock: 60,                  // the clock can't hold more than this many seconds
+  timeBonusUntil: 120,           // seconds played before time bonuses stop, so a round always ends
+  bombsAfter: 7,                 // seconds before the first dynamite dummy can show up
+  bombChance: [0.09, 0.15, 0.26],// per spawn: start -> 45 seconds in -> deep overtime
+  bombTime: 5,                   // seconds lost for hitting one
+  bombPoints: 50,                // points lost for hitting one
+  overtime: { stayUp: 470, spawnEvery: 230, ramp: 60 }, // how nasty it gets, and how many seconds that takes
   fakeOutBonus: 20,              // points for NOT swinging at a fake-out
   missPenalty: 10,               // points lost for any swing that hits nothing (score stops at 0)
-  pointsPerTicket: 25,
+  pointsPerTicket: 50,
   minTickets: 3,
 // "Add my art" is hidden on the public GitHub site. Add #art to the end of the address to show it.
   showArtButton: !location.hostname.endsWith('.github.io') || location.hash === '#art'
@@ -347,6 +366,27 @@ ${id==='caffeinated'||id==='burnout'?'':`<ellipse cx="60" cy="204" rx="16" ry="1
 ${id==='caffeinated'?`<ellipse cx="60" cy="204" rx="16" ry="13" fill="${l}" ${S}/>`:`<ellipse cx="142" cy="204" rx="16" ry="13" fill="${l}" ${S}/><path d="M137 206v8M146 206v8" stroke="${K}" stroke-width="3"/>`}
 ${extra}${ko?`<path d="M104 30q-4-34 18-36 20 2 14 36z" fill="#ff8f8f" ${S}/>`:''}</svg>`;
 }
+/* the bomb: a badly sewn stuffed squirrel with dynamite strapped on */
+function bombArt(boom){
+  const S=`stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`, st=`stroke="#6b5432" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7" fill="none"`;
+  const star=(R,q,n,c)=>`<path d="M${Array.from({length:n*2},(_,i)=>{const a=i*Math.PI/n-1.5, m=i%2?q:R*(i%4?.86:1.04); return (100+Math.cos(a)*m).toFixed(0)+' '+(98+Math.sin(a)*m).toFixed(0);}).join('L')}z" fill="${c}" ${S}/>`;
+  const button=(x,y,R,c)=>`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}" ${S}/><circle cx="${x}" cy="${y}" r="${R*.7}" fill="none" stroke="#0004" stroke-width="4"/><path d="M${x-8} ${y-8}l16 16M${x+8} ${y-8}l-16 16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+  if(boom) return `<svg viewBox="0 -40 200 260" aria-hidden="true">${star(128,78,12,'#e3202f')}${star(98,60,12,'#ff8a1c')}${star(68,40,10,'#ffd326')}<g fill="#fff" ${S} stroke-width="4"><path d="M22 60q-14-4-8-16 8-10 18-2 14-4 12 10 2 12-10 10-8 6-12-2zM160 28q-12-6-4-16 10-8 18 2 12 0 8 12-4 10-12 6-8 4-10-4zM150 168q-12-4-6-14 8-10 16-2 14-2 10 12-4 10-12 6-6 4-8-2z"/></g>${button(68,92,19,'#2b4a9b')}${button(134,104,17,'#c23b4b')}</svg>`;
+  const stick=(x,d)=>`<path d="M${x} 150h25v62h-25z" fill="${d}" ${S}/><path d="M${x+5} 156v50" stroke="#ff9a8a" stroke-width="5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 -40 200 260" aria-hidden="true">
+<path d="M144 216c50-16 58-86 34-122-16-22-42-6-36 14 6 14 14 24 10 40-6 22-24 38-20 68z" fill="#b39a6c" ${S}/><path d="M162 196c20-26 24-62 8-86" ${st}/>
+<path d="M42 224c0-46 20-76 58-76s58 30 58 76z" fill="#cdb789" ${S}/>
+<g transform="translate(10,-16) scale(.9)"><path d="M52 62C34 40 34 14 48 6s34 12 40 42zM148 62c18-22 18-48 4-56s-34 12-40 42z" fill="#cdb789" ${S}/><path d="M54 44c-6-12-6-22 0-28M146 44c6-12 6-22 0-28" ${st}/>
+<path d="M100 28c52 0 82 32 80 78-1 46-36 72-80 72s-79-26-80-72c-2-46 28-78 80-78z" fill="#dcc89c" ${S}/><path d="M100 32v62M34 134q30 34 66 34t66-34" ${st}/>
+<path d="M84 34q-12-16 4-20 4-14 16-6 14-6 16 8 12 6 0 18z" fill="#fff" ${S}/>
+<path d="M134 116l32-6 6 30-32 8z" fill="#ff8fb0" ${S} stroke-width="4"/><path d="M137 120l28-5M140 143l28-7" stroke="#8a1f45" stroke-width="3" stroke-dasharray="5 5"/>
+${button(66,82,29,'#2b4a9b')}<path d="M134 54v16" stroke="${K}" stroke-width="4"/>${button(136,88,24,'#c23b4b')}
+<path d="M92 108h18l-9 11z" fill="${K}"/><path d="M54 136q46 24 86 4" fill="none" ${S}/><path d="M62 132l-3 16M78 138l-2 16M95 141v17M112 141l2 16M128 137l4 15" stroke="${K}" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M114 152c4-22 44-6 52-34 4-20 18-26 22-44" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M114 152c4-22 44-6 52-34 4-20 18-26 22-44" fill="none" stroke="#f4eee0" stroke-width="4" stroke-dasharray="7 5"/>
+${stick(50,'#c4122b')}${stick(125,'#c4122b')}${stick(75,'#e3202f')}${stick(100,'#e3202f')}
+<path d="M38 176q62 12 124 0v17q-62 12-124 0z" fill="${K}"/><circle cx="100" cy="184" r="17" fill="#fff" ${S}/><path d="M100 174v10l7 5" fill="none" stroke="#e3202f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="spk"><path d="M188 42l6 16 16-5-9 14 14 10-17 2 2 17-12-12-12 12 2-17-17-2 14-10-9-14 16 5z" fill="#ffd326" stroke="#e3202f" stroke-width="4" stroke-linejoin="round"/><circle cx="188" cy="74" r="7" fill="#fff"/></g></svg>`;
+}
 /* hammers: drawn upright (head at 0,0, handle going down) then tilted so the head sits top left */
 function hammer(id){
   const S = `stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -366,11 +406,13 @@ const STARS = `<svg class="stars" viewBox="0 0 200 80">${[[30,40],[100,16],[170,
 
 /* ---- art lookup: device upload, then ART config, then built-in drawing ---- */
 const mine = {};
-const src = (kind,id,st) => mine[`${kind}/${id}/${st}`] || (kind==='hammers' ? ART.hammers[id] : ART.squirrels[id][st]) || '';
+const src = (kind,id,st) => mine[`${kind}/${id}/${st}`] || (kind==='hammers' ? ART.hammers[id] : kind==='bomb' ? ART.bomb[st] : ART.squirrels[id][st]) || '';
 const im = s => `<img alt="" draggable="false" src="${s.replace(/"/g,'&quot;')}">`;
 const hamArt = id => src('hammers',id,'up') ? im(src('hammers',id,'up')) : hammer(id);
 const upArt = id => src('squirrels',id,'up') ? im(src('squirrels',id,'up')) : squirrel(id);
 const koArt = id => src('squirrels',id,'bonked') ? im(src('squirrels',id,'bonked')) : src('squirrels',id,'up') ? im(src('squirrels',id,'up'))+STARS : squirrel(id,true);
+const bUp = () => src('bomb','dummy','up') ? im(src('bomb','dummy','up')) : bombArt();
+const bKo = () => src('bomb','dummy','bonked') ? im(src('bomb','dummy','bonked')) : bombArt(true);
 const DB = { open:()=>new Promise((ok,no)=>{ const r=indexedDB.open('crack-a-squirl',1); r.onupgradeneeded=()=>r.result.createObjectStore('art'); r.onsuccess=()=>ok(r.result); r.onerror=no; }),
   async all(){ try{ const s=(await this.open()).transaction('art').objectStore('art'); const g=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=no}); const [k,v]=await Promise.all([g(s.getAllKeys()),g(s.getAll())]); k.forEach((x,i)=>mine[x]=v[i]); }catch(e){} },
   async set(k,v){ const t=(await this.open()).transaction('art','readwrite'), s=t.objectStore('art'); v?s.put(v,k):s.delete(k); return new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=no;t.onabort=no}); } };
@@ -403,6 +445,10 @@ function hiss(type,f0,f1,dur,v=.3,delay=0,q=1){ if(!AC||save.mute) return; const
 const SND = {
   pop(){ hiss('bandpass',500,2200,.11,.22,0,2); tone('sine',[260,620],.09,.09); },
   fake(){ tone('sawtooth',[380,2600],.07,.09); tone('sawtooth',[2600,300],.1,.09,.09); tone('square',[330,250],.09,.06,.24); tone('square',[330,200],.16,.06,.34); },
+  fuse(){ hiss('highpass',5200,7000,.45,.22); tone('square',[1040,1040],.05,.13); tone('square',[1040,1040],.05,.13,.16); },
+  boom(){ hiss('lowpass',1400,60,.8,1.1); tone('sine',[130,26],.7,1); tone('sawtooth',[90,30],.4,.35); [.12,.2,.31].forEach(d=>hiss('bandpass',900,300,.12,.3,d)); tone('triangle',[700,160],.5,.16,.12); },
+  time(){ [660,880,1175].forEach((f,i)=>tone('triangle',[f,f],.12,.22,.05+i*.06)); },
+  hot(){ [523,659,784,1047,1319,1568].forEach((f,i)=>tone('square',[f,f*1.01],.14,.13,i*.05)); },
   miss(){ tone('square',[260,120],.16,.13,.03); },
   dodge(){ tone('triangle',[880,880],.09,.2); tone('triangle',[1320,1320],.16,.2,.08); },
   whiff(){ hiss('bandpass',1500,400,.13,.18,0,1.500); },
@@ -428,20 +474,20 @@ const SND = {
 /* ================= HOLES ================= */
 const field=$('#field'), stage=$('#stage');
 function makeHole(parent,big){
-  const el=document.createElement('div'); el.className='hole'; el.innerHTML='<div class="pit"></div><div class="mask"><div class="sq"><div class="idle"><div class="up"></div><div class="ko"></div></div></div></div><div class="lip"></div><div class="bub"></div>';
+  const el=document.createElement('div'); el.className='hole'; el.innerHTML='<div class="pit"></div><div class="mask"><div class="sq"><div class="idle"><div class="up"></div><div class="ko"></div><div class="bup"></div><div class="bko"></div></div></div></div><div class="lip"></div><div class="bub"></div>';
   parent.appendChild(el); return { el, big, sq:el.querySelector('.sq'), bub:el.querySelector('.bub'), s:'down', t:0, y:0, fake:false, stay:0 };
 }
 const holes = Array.from({length:9},(_,i)=>{ const c=document.createElement('div'); c.className='cell'; c.style.zIndex=1+(i/3|0); field.appendChild(c); return makeHole(c); });
 const hero = makeHole($('#hero'),true);
-function dress(){ [...holes,hero].forEach(h=>{ h.sq.className='sq '+save.squirrel+(h.s==='hit'?' hit':''); h.sq.querySelector('.up').innerHTML=upArt(save.squirrel); h.sq.querySelector('.ko').innerHTML=koArt(save.squirrel); });
+function dress(){ [...holes,hero].forEach(h=>{ h.sq.className='sq '+save.squirrel+(h.s==='hit'?' hit':'')+(h.bomb?' isbomb':''); if(!h.big){ h.sq.querySelector('.bup').innerHTML=bUp(); h.sq.querySelector('.bko').innerHTML=bKo(); } h.sq.querySelector('.up').innerHTML=upArt(save.squirrel); h.sq.querySelector('.ko').innerHTML=koArt(save.squirrel); });
   document.querySelectorAll('.up').forEach(e=>e.style.height='100%'); $('#hham').innerHTML=hamArt(save.hammer); hams.forEach(h=>h.innerHTML=hamArt(save.hammer)); hover.innerHTML=hamArt(save.hammer); }
 const set = (h,s) => { h.s=s; h.t=0; h.el.dataset.s=s; h.sq.classList.toggle('hit',s==='hit'); };
-function pop(h,stay,fake,rise=170){ h.stay=stay; h.fake=fake; h.rise=fake?80:rise; h.fooled=false; h.judge=fake?450:0; set(h,'rise'); h.el.dataset.fake=fake?1:0; if(fake) SND.fake(); else SND.pop(); }
+function pop(h,stay,fake,rise=170,bomb=false){ h.bomb=bomb; h.sq.classList.toggle('isbomb',bomb); h.el.dataset.bomb=bomb?1:0; h.stay=stay; h.fake=fake; h.rise=fake?80:rise; h.fooled=false; h.judge=fake?450:0; set(h,'rise'); h.el.dataset.fake=fake?1:0; if(bomb) SND.fuse(); else if(fake) SND.fake(); else SND.pop(); }
 function say(h,txt){ h.bub.textContent=txt; h.bub.classList.add('on'); clearTimeout(h.bt); h.bt=setTimeout(()=>h.bub.classList.remove('on'),850); }
 function stepHole(h,dt){
   if(h.s==='down') return; h.t+=dt; let y=h.y, sx=1, sy=1;
   if(h.s==='rise'){ const p=Math.min(1,h.t/h.rise); y=1-Math.pow(1-p,3)+Math.sin(p*Math.PI)*.08; if(p>=1) set(h,'up'); }
-  else if(h.s==='up'){ y = save.squirrel==='tinfoil' && !h.fake && h.t<h.stay*.3 ? .62+.03*Math.sin(h.t/40) : 1; if(h.t>=(h.fake?55:h.stay)){ set(h,'fall'); if(h.fake) say(h,h.fooled?'Too slow!':pick(TAUNTS)); else if(!h.big&&G.on) G.escaped++; } }
+  else if(h.s==='up'){ y = save.squirrel==='tinfoil' && !h.fake && !h.bomb && h.t<h.stay*.3 ? .62+.03*Math.sin(h.t/40) : 1; if(h.t>=(h.fake?55:h.stay)){ set(h,'fall'); if(h.fake) say(h,h.fooled?'Too slow!':pick(TAUNTS)); else if(!h.big&&!h.bomb&&G.on) G.escaped++; } }
   else if(h.s==='fall'){ const p=Math.min(1,h.t/(h.fake?80:150)); y=1-p*p; if(p>=1) set(h,'down'),y=0; }
   else if(h.s==='hit'){ const p=h.t; if(p<90){ sy=1-.42*Math.sin(p/90*Math.PI/2); sx=1+.3*Math.sin(p/90*Math.PI/2); y=1; } else if(p<210){ const q=(p-90)/120; sy=lerp(.58,1.080,q); sx=lerp(1.300,.96,q); y=1; } else if(p<340) y=1; else { const q=Math.min(1,(p-340)/150); y=1-q*q; if(q>=1) set(h,'down'),y=0; } }
   h.y=y; h.sq.style.transform=`translateY(${((1-y)*104).toFixed(1)}%) scale(${sx.toFixed(3)},${sy.toFixed(3)})`; h.sq.style.transformOrigin='50% 100%';
@@ -461,12 +507,12 @@ function text(x,y,t,cls='',dur=700,rise=62){ const e=document.createElement('div
   e.animate([{transform:`translate(-50%,-50%) scale(.3) rotate(${r}deg)`},{transform:`translate(-50%,-70%) scale(1.250) rotate(${r}deg)`,offset:.18},{transform:`translate(-50%,-80%) scale(1) rotate(${r}deg)`,offset:.35,opacity:1},{transform:`translate(-50%,calc(-50% - ${rise}px)) scale(1) rotate(${r}deg)`,opacity:0}],{duration:dur,easing:'ease-out'}).onfinish=()=>e.remove(); }
 function shake(el,n){ if(calm) return; const f=[]; for(let i=0;i<6;i++) f.push({transform:`translate(${rnd(-n,n)}px,${rnd(-n,n)}px) rotate(${rnd(-n,n)*.08}deg)`}); f.push({transform:'none'}); el.animate(f,{duration:190}); }
 const parts=[];
-const FX={ star:['#ffd326','#ff4d94','#fff'], spark:['#fff6b8','#ff8a1c','#ffd326'], paper:['#f4eee0','#fff','#cfc4b2'], slap:['#ff4d94','#fff','#ffb7cf'], splash:['#7fd6ff','#dff5ff','#3aa5dc'], sheets:['#fff','#eef2ff','#dfe6f5'], feather:['#ffd326','#fff3b0','#f2b400'] };
+const FX={ stuff:['#fff','#f4eee0','#dcc89c'], boom:['#ffd326','#ff8a1c','#e3202f'], star:['#ffd326','#ff4d94','#fff'], spark:['#fff6b8','#ff8a1c','#ffd326'], paper:['#f4eee0','#fff','#cfc4b2'], slap:['#ff4d94','#fff','#ffb7cf'], splash:['#7fd6ff','#dff5ff','#3aa5dc'], sheets:['#fff','#eef2ff','#dfe6f5'], feather:['#ffd326','#fff3b0','#f2b400'] };
 function burst(x,y,kind,n=14,pw=1){ for(let i=0;i<(calm?5:n);i++){ const a=rnd(-Math.PI,0)+rnd(-.3,.3), v=rnd(120,390)*pw; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:kind==='feather'?240:kind==='sheets'?480:900,life:0,max:rnd(.4,.8)*(kind==='feather'||kind==='sheets'?1.500:1),r:rnd(5,10),a:rnd(0,6),va:rnd(-9,9),c:pick(FX[kind]),k:kind}); } }
 function drawPart(c,p){ c.save(); c.translate(p.x,p.y); c.globalAlpha=clamp((p.max-p.life)/.2,0,1); c.fillStyle=p.c; c.strokeStyle=K; c.lineWidth=2;
   const r=p.r; c.beginPath();
   if(p.k==='spark'){ c.rotate(Math.atan2(p.vy,p.vx)); c.rect(-r*1.400,-1.700,r*2.800,3.400); c.fill(); c.restore(); return; }
-  if(p.k==='splash'){ c.arc(0,0,r*.7,0,7); }
+  if(p.k==='splash'||p.k==='stuff'){ c.arc(0,0,r*.7,0,7); }
   else if(p.k==='feather'){ c.rotate(p.a); c.ellipse(0,0,r*1.500,r*.55,0,0,7); }
   else if(p.k==='sheets'){ c.rotate(p.a); c.rect(-r,-r*1.300,r*2,r*2.600*Math.abs(Math.cos(p.a))+3); }
   else if(p.k==='paper'){ c.rotate(p.a); c.rect(-r*.8,-r*.5,r*1.600,r); }
@@ -500,52 +546,61 @@ function drawStrip(c,L,now){ if(L<=.01) return; const G=geom(L), n=Math.ceil(G.p
 }
 
 /* ================= ROUND LOGIC ================= */
-const G={ on:false, clock:0, next:0, score:0, streak:0, bestStreak:0, hits:0, dodged:0, misses:0, escaped:0, paused:false, last:-1 };
-const worth = s => CFG.tiers.reduce((p,[n,v])=>s>=n?v:p,10), tierOf = s => CFG.tiers.reduce((p,[n],i)=>s>=n?i+1:p,0);
+const G={ on:false, clock:0, next:0, score:0, streak:0, bestStreak:0, hits:0, dodged:0, misses:0, bombs:0, left:0, escaped:0, paused:false, last:-1 };
+const tierOf = s => CFG.tiers.reduce((p,[n],i)=>s>=n?i:p,0), mult = s => CFG.tiers[tierOf(s)][1], worth = s => Math.round(CFG.pointsPerHit*mult(s));
 const view = v => { stage.dataset.view=v; };
-function hud(){ $('#score').textContent=G.score; $('#stN').textContent=G.streak; $('#nextP').textContent='Next whack: +'+worth(G.streak+1); const n=G.streak?tierOf(G.streak):0; document.querySelectorAll('#pips i').forEach((p,i)=>p.classList.toggle('on',i<n)); }
+function hud(){ $('#score').textContent=G.score; $('#stN').textContent=G.streak+' in a row'; $('#stM').textContent='x'+mult(G.streak); const e=CFG.timeBonusEvery, k=G.streak%e, bonus=G.clock<CFG.timeBonusUntil*1000;
+  $('#nextP').textContent=bonus?`${e-k} more for +${CFG.timeBonus} seconds`:'No more bonus time!'; document.querySelectorAll('#pips i').forEach((p,i)=>p.classList.toggle('on',i<k/e*5)); stage.toggleAttribute('data-hot',G.streak>=20&&stage.dataset.view==='play'); }
+function addTime(sec){ const was=G.left; G.left=clamp(G.left+sec*1000,0,Math.max(was,CFG.maxClock*1000)); if(sec>0) sec=Math.round((G.left-was)/1000); const t=rel($('#time')); text(t.x+t.w/2,t.y+t.h+22,sec?(sec>0?'+':'')+sec+' sec':'Time full!',sec<0?'neg':'good',1000,-14); if(sec>=0) $('#time').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:260}); }
+function boom(h){ const r=rel(h.el), x=r.x+r.w/2, y=r.y+r.h*.25; set(h,'hit'); G.bombs++; const lost=Math.min(G.score,CFG.bombPoints), had=G.streak; G.score-=lost; G.streak=0; swing(x,y,hw*1.300); SND.boom(); burst(x,y,'boom',26,1.500); burst(x,y,'stuff',20,1.150); shake(stage,13);
+  $('#flash').animate([{opacity:calm?.25:.75},{opacity:0}],{duration:320}); try{ navigator.vibrate?.([60,30,90]); }catch(_){} text(x,y,'Kaboom!','word',900,30); if(lost) text(x,y+hw*.4,'-'+lost,'neg',1000,20); addTime(-CFG.bombTime); if(had>2) text(SW/2,field.offsetTop+field.offsetHeight*.5,'Streak lost','',900,30); hud(); }
 function wallet(n=save.wallet){ $('#walN').textContent=$('#shopN').textContent=Math.round(n); }
 function banner(t,ms){ const b=$('#ban'); b.textContent=t; b.getAnimations().forEach(a=>a.cancel()); b.animate([{transform:'scale(.2) rotate(-8deg)',opacity:0},{transform:'scale(1.150) rotate(-4deg)',opacity:1,offset:.2},{transform:'scale(1) rotate(-4deg)',opacity:1,offset:.8},{transform:'scale(1.400) rotate(-4deg)',opacity:0}],{duration:ms}); }
 let busy=false;
-async function startRound(){ if(busy) return; busy=true; closeSheets(); Object.assign(G,{on:false,clock:0,next:300,score:0,streak:0,bestStreak:0,hits:0,dodged:0,misses:0,escaped:0,last:-1,sec:CFG.roundSeconds}); holes.forEach(h=>{ set(h,'down'); h.y=0; h.judge=0; h.sq.style.transform='translateY(110%)'; });
+async function startRound(){ if(busy) return; busy=true; closeSheets(); Object.assign(G,{on:false,clock:0,next:300,score:0,streak:0,bestStreak:0,hits:0,dodged:0,misses:0,bombs:0,left:CFG.roundSeconds*1000,escaped:0,last:-1,sec:CFG.roundSeconds}); holes.forEach(h=>{ set(h,'down'); h.y=0; h.judge=0; h.sq.style.transform='translateY(110%)'; });
   hud(); $('#time').classList.remove('low'); $('#timeN').textContent=CFG.roundSeconds; $('#bar').style.transform='none'; view('play'); await wait(350); banner('Ready?',800); SND.ready(); await wait(800); banner('Whack!',600); SND.go(); await wait(280); G.on=true; busy=false; if(document.hidden) pause(); }
 function tickRound(dt){
-  G.clock+=dt; const T=CFG.roundSeconds*1000, p=clamp(G.clock/T,0,1), left=Math.ceil((T-G.clock)/1000);
-  $('#bar').style.transform=`scaleX(${1-p})`;
-  if(left!==G.sec&&left>=0){ G.sec=left; $('#timeN').textContent=left; $('#time').classList.toggle('low',left<=10); if(left<=10&&left>0) SND.low(); }
-  if(p>=1) return endRound();
+  // G.clock = time played (drives difficulty), G.left = time on the clock (streaks add, bombs take away)
+  G.clock+=dt; G.left-=dt; const T=CFG.roundSeconds*1000, p=clamp(G.clock/T,0,1), over=clamp((G.clock-T)/(CFG.overtime.ramp*1000),0,1), left=Math.max(0,Math.ceil(G.left/1000));
+  $('#bar').style.transform=`scaleX(${clamp(G.left/T,0,1)})`;
+  if(left!==G.sec){ G.sec=left; $('#timeN').textContent=left; $('#time').classList.toggle('low',left<=10); if(left<=10&&left>0) SND.low(); }
+  if(G.left<=0) return endRound();
   holes.forEach(h=>{ if(h.judge>0&&(h.judge-=dt)<=0) settle(h); });
   G.next-=dt;
   if(G.next<=0){ const up=holes.filter(h=>h.s==='rise'||h.s==='up').length, cap=Math.floor(lerp(CFG.maxAtOnce[0],CFG.maxAtOnce[1]+.99,Math.pow(p,1.150)));
-    if(up<cap){ const free=holes.map((h,i)=>i).filter(i=>holes[i].s==='down'&&!(holes[i].judge>0)&&i!==G.last); if(free.length){ const i=pick(free); G.last=i; pop(holes[i],lerp(...CFG.stayUp,p)*rnd(.88,1.120),Math.random()<CFG.fakeOutChance,lerp(210,115,p)); }
-      G.next=lerp(...CFG.spawnEvery,p)*rnd(.8,1.200); } else G.next=60; }
+    if(up<cap){ const free=holes.map((h,i)=>i).filter(i=>holes[i].s==='down'&&!(holes[i].judge>0)&&i!==G.last); if(free.length){ const i=pick(free), b=CFG.bombChance, bomb=G.clock>CFG.bombsAfter*1000&&holes.filter(h=>h.bomb&&h.s!=='down').length<2&&Math.random()<lerp(lerp(b[0],b[1],p),b[2],over); G.last=i;
+        pop(holes[i],lerp(lerp(...CFG.stayUp,p),CFG.overtime.stayUp,over)*rnd(.88,1.120),!bomb&&Math.random()<CFG.fakeOutChance,lerp(210,115,p),bomb); }
+      G.next=lerp(lerp(...CFG.spawnEvery,p),CFG.overtime.spawnEvery,over)*rnd(.8,1.200); } else G.next=60; }
 }
 // a fake-out is over: pay the bonus if the player kept their cool
 function settle(h){ h.judge=0; if(h.fooled) return; G.dodged++; G.score+=CFG.fakeOutBonus; hud(); SND.dodge(); const r=rel(h.el); text(r.x+r.w/2,r.y+r.h*.62,'+'+CFG.fakeOutBonus,'good',850,40); }
 function miss(x,y){ G.misses++; const lost=Math.min(G.score,CFG.missPenalty); G.score-=lost; text(x,y-26,lost?'-'+lost:'Miss!','neg',750,34); SND.miss(); }
 function whack(e){ if(!G.on||G.paused) return; e.preventDefault(); mouse=e.pointerType==='mouse'; const x=e.clientX-box.left, y=e.clientY-box.top; let best=null, bd=1e9, fake=null, dazed=false;
-  for(const h of holes){ const r=rel(h.el), d=Math.hypot(x-(r.x+r.w/2),(y-(r.y+r.h*.45))*.9); if(canHit(h)&&d<Math.max(hw*.78,44)&&d<bd){ best=h; bd=d; } if(h.judge>0&&d<hw*.8) fake=h; if(h.s==='hit'&&d<hw*.8) dazed=true; }
+  for(const h of holes){ const r=rel(h.el), d=Math.hypot(x-(r.x+r.w/2),(y-(r.y+r.h*.45))*.9); const q=h.bomb?d*1.300:d; if(canHit(h)&&d<(h.bomb?hw*.6:Math.max(hw*.78,44))&&q<bd){ best=h; bd=q; } if(h.judge>0&&d<hw*.8) fake=h; if(h.s==='hit'&&d<hw*.8) dazed=true; }
+  if(best&&best.bomb) return boom(best);
   if(best){ const r=rel(best.el), hx=r.x+r.w/2, hy=r.y+r.h*lerp(.5,.12,best.y), H=HM(); set(best,'hit'); G.hits++; G.streak++; G.bestStreak=Math.max(G.bestStreak,G.streak); const v=worth(G.streak); G.score+=v; hud();
     swing(hx,hy,hw*1.300); SND[H.id](); SND.yelp(); burst(hx,hy,H.fx,H.fx==='splash'?22:14); shake(field,H.shake+Math.min(4,G.streak*.3)); strip.kick=1; try{ navigator.vibrate?.(18); }catch(_){}
     text(hx,hy-hw*.32,'+'+v); if(Math.random()<.45) text(hx+rnd(-20,20),hy+hw*.42,H.word,'word',560,18);
-    const t=CFG.tiers.findIndex(([n])=>n===G.streak&&n>0); if(t>0){ SND.tier(t); text(SW/2,field.offsetTop+field.offsetHeight*.5,`${G.streak} in a row!`,'word',950,50); }
+    const t=CFG.tiers.findIndex(([n])=>n===G.streak&&n>0), my=field.offsetTop+field.offsetHeight*.5;
+    if(t>0){ const m=CFG.tiers[t][1]; if(G.streak>=20) SND.hot(); else SND.tier(t); text(SW/2,my,G.streak>=20?`Squirl frenzy x${m}!`:`x${m} points!`,'word',1100,50); }
+    if(G.streak%CFG.timeBonusEvery===0&&G.clock<CFG.timeBonusUntil*1000){ addTime(CFG.timeBonus); SND.time(); }
   } else { swing(x,y,hw*1.300); SND.whiff(); if(dazed) return; // second swing at a squirrel you just bonked is free
     miss(x,y);
     if(fake){ if(!fake.fooled&&(fake.s==='fall'||fake.s==='down')) say(fake,'Too slow!'); fake.fooled=true; }
-    else if(G.streak){ if(G.streak>2) text(x,y+14,'Streak lost','',750,20); G.streak=0; }
+    if(G.streak>2) text(x,y+14,'Streak lost','',750,20); G.streak=0;
     hud(); }
 }
 field.addEventListener('pointerdown',whack);
 field.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; mouse=true; hover.style.opacity=stage.dataset.view==='play'?1:0; hover.style.transform='rotate(30deg)'; place(hover,e.clientX-box.left,e.clientY-box.top,hw*1.300*HM().scale); });
 field.addEventListener('pointerleave',()=>hover.style.opacity=0);
 
-const LINES=[[0,'Were you even trying?','The squirrels are writing a song about this.'],[300,'Mild squirrel damage','They have filed a polite complaint.'],[700,'Certified bonker','The squirrel union would like a word.'],[1200,'Rodent menace','Local acorns have never felt safer.'],[1800,'Absolutely unhinged','You and the squirrels have the same eyes now.']];
+const LINES=[[0,'Were you even trying?','The squirrels are writing a song about this.'],[400,'Mild squirrel damage','They have filed a polite complaint.'],[1200,'Certified bonker','The squirrel union would like a word.'],[2500,'Rodent menace','Local acorns have never felt safer.'],[5000,'Absolutely unhinged','You and the squirrels have the same eyes now.']];
 async function endRound(){ holes.forEach(h=>{ if(h.judge>0) settle(h); }); G.on=false; busy=true; hover.style.opacity=0; $('#timeN').textContent='0'; $('#time').classList.remove('low'); holes.forEach(h=>{ if(h.s==='rise'||h.s==='up') set(h,'fall'); }); SND.end(); banner("Time's up!",1300);
   const won=Math.max(CFG.minTickets,Math.floor(G.score/CFG.pointsPerTicket)), rec=G.score>save.best, before=save.hanging; if(rec) save.best=G.score; save.hanging+=won; store();
-  const l=LINES.reduce((p,x)=>G.score>=x[0]?x:p); $('#resH').textContent=l[1]; $('#resQ').textContent=(rec&&G.score?'New high score! ':'')+l[2]; $('#rS').textContent=G.score; $('#rB').textContent=G.hits; $('#rC').textContent=G.bestStreak; $('#rF').textContent=G.dodged; $('#rM').textContent=G.misses; $('#won').textContent=before; $('#takeS').textContent=`Bank ${save.hanging} and go shopping`;
+  const l=LINES.reduce((p,x)=>G.score>=x[0]?x:p); $('#resH').textContent=l[1]; $('#resB').textContent=rec&&G.score?'New high score! ':''; $('#resQ').textContent=l[2]; $('#rS').textContent=G.score; $('#rB').textContent=G.hits; $('#rC').textContent=`${G.bestStreak} (x${mult(G.bestStreak)})`; $('#rF').textContent=G.dodged; $('#rM').textContent=G.misses; $('#rX').textContent=G.bombs; stage.removeAttribute('data-hot'); $('#won').textContent=before; $('#takeS').textContent=`Bank ${save.hanging} and go shopping`;
   await wait(1250); $('#acts').classList.add('wait'); view('result'); await wait(650);
-  const per=clamp(3000/won,32,95); // ticket feed with the chattering ticks
-  for(let i=1;i<=won;i++){ const a=before+i-1, t0=performance.now(); SND.tick(i); $('#won').textContent=before+i; await new Promise(r=>{ const f=n=>{ const q=clamp((n-t0)/per,0,1); strip.len=a+Math.min(1,q*1.400); q<1?requestAnimationFrame(f):r(); }; requestAnimationFrame(f); setTimeout(r,per+400); }); }
+  const step=Math.ceil(won/70), per=clamp(3000/(won/step),32,95); // ticket feed with the chattering ticks; big wins feed several at a time
+  for(let i=0;i<won;){ const n=Math.min(step,won-i), a=before+i, t0=performance.now(); i+=n; SND.tick(i); $('#won').textContent=a+n; await new Promise(r=>{ const f=now=>{ const q=clamp((now-t0)/per,0,1); strip.len=a+n*Math.min(1,q*1.400); q<1?requestAnimationFrame(f):r(); }; requestAnimationFrame(f); setTimeout(r,per+400); }); }
   strip.len=save.hanging; strip.kick=1; await wait(250); $('#acts').classList.remove('wait'); busy=false; }
 $('#keep').onclick=()=>{ if(busy) return; SND.ui(); startRound(); };
 $('#take').onclick=async()=>{ if(busy||!save.hanging) return; busy=true; $('#acts').classList.add('wait'); const n=save.hanging, from=save.wallet; save.wallet+=n; save.hanging=0; store();
@@ -572,7 +627,7 @@ function frame(now){ const dt=Math.min(50,now-lastT); lastT=now; const v=stage.d
 /* ================= TITLE, SHOP, ART SLOTS ================= */
 const letters=(t,c)=>`<span class="${c}" aria-hidden="true">${[...t].map((l,i)=>`<span style="transform:rotate(${[-6,4,-3,6,-5,3,-4,5][i%8]}deg) translateY(${[2,-4,3,-2,4,-3,1,-2][i%8]}%)">${l}</span>`).join('')}</span>`;
 $('#logo').innerHTML=letters('Crack-a','l1')+'<br>'+letters('Squirl','l2');
-function note(){ $('#note').textContent = save.hanging ? `${save.hanging} tickets still hanging from the machine` : save.best ? `High score: ${save.best}` : 'Bonk squirrels. Ignore the fake-outs. Wild swings cost points.'; }
+function note(){ $('#note').textContent = save.hanging ? `${save.hanging} tickets still hanging from the machine` : save.best ? `High score: ${save.best}` : "Streaks win points and time. Don't hit the dynamite!"; }
 $('#play').onclick=()=>{ SND.ui(); startRound(); };
 hero.el.addEventListener('pointerdown',e=>{ e.preventDefault(); mouse=false; const r=rel(hero.el), x=r.x+r.w/2, y=r.y+r.h*.12; if(!canHit(hero)) return; set(hero,'hit'); heroNext=650; SND[save.hammer](); SND.yelp(); swing(x,y,r.w*.9); burst(x,y,HM().fx,20,1.300); text(x,y+r.h*.1,HM().word,'word',800); shake($('#title'),HM().shake); });
 const closeSheets=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));
@@ -589,7 +644,7 @@ $('#toShop').onclick=()=>{ SND.ui(); openShop(); }; $('#shopPlay').onclick=()=>{
 $('#toArt').onclick=()=>{ SND.ui(); slots(); closeSheets(); $('#artSheet').classList.add('on'); };
 if(!CFG.showArtButton){ $('#toArt').hidden=true; $('#toShop').style.gridColumn='1/-1'; }
 function slots(){ const cell=(k,id,st,art,l)=>{ const key=`${k}/${id}/${st}`; return `<button class="pick ${mine[key]?'mine':''}" data-key="${key}" aria-label="${l}">${art}<em>${mine[key]?'Remove':st==='bonked'?'Bonked':k==='hammers'?'Hammer':'Popped up'}</em></button>`; };
-  $('#slots').innerHTML='<h3>Squirrels</h3>'+SQUIRRELS.map(s=>`<div class="slotrow"><span>${s.name}</span>${cell('squirrels',s.id,'up',upArt(s.id),s.name+' popped up')}${cell('squirrels',s.id,'bonked',koArt(s.id),s.name+' bonked')}</div>`).join('')+'<h3>Hammers</h3>'+HAMMERS.map(h=>`<div class="slotrow"><span>${h.name}</span>${cell('hammers',h.id,'up',hamArt(h.id),h.name)}</div>`).join(''); }
+  $('#slots').innerHTML='<h3>Squirrels</h3>'+SQUIRRELS.map(s=>`<div class="slotrow"><span>${s.name}</span>${cell('squirrels',s.id,'up',upArt(s.id),s.name+' popped up')}${cell('squirrels',s.id,'bonked',koArt(s.id),s.name+' bonked')}</div>`).join('')+`<h3>Dynamite dummy</h3><div class="slotrow"><span>Stuffed squirrel bomb</span>${cell('bomb','dummy','up',bUp(),'Bomb popped up')}${cell('bomb','dummy','bonked',bKo(),'Bomb exploding')}</div>`+'<h3>Hammers</h3>'+HAMMERS.map(h=>`<div class="slotrow"><span>${h.name}</span>${cell('hammers',h.id,'up',hamArt(h.id),h.name)}</div>`).join(''); }
 let slotKey=''; const msg=t=>{ $('#artMsg').textContent=t; $('#artSheet .body').scrollTop=0; };
 $('#slots').onclick=async e=>{ const b=e.target.closest('[data-key]'); if(!b) return; slotKey=b.dataset.key; if(mine[slotKey]){ delete mine[slotKey]; try{ await DB.set(slotKey,null); }catch(_){} slots(); dress(); } else { $('#artFile').value=''; $('#artFile').click(); } };
 $('#artFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const [url,clear]=await prep(f); mine[slotKey]=url; dress(); const top=$('#artSheet .body').scrollTop; slots(); $('#artSheet .body').scrollTop=top; let kept=true; try{ await DB.set(slotKey,url); }catch(_){ kept=false; }
