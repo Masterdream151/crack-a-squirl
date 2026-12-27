@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Crack-a-Squirl</title>
-<meta name="claude:search" content="Crack-a-Squirl is a touchscreen whack-a-mole arcade game with wild-eyed, toothy cartoon squirrels in a loud retro carnival cabinet. Players bonk squirrels against a 45-second clock, build streak multipliers that add time, dodge stuffed dynamite dummies, watch paper tickets feed out of a machine, then keep playing or tear them off to buy silly hammers and squirrel skins. It has slots for custom PNG character art.">
+<meta name="claude:search" content="Crack-a-Squirl is a touchscreen whack-a-mole arcade game with wild-eyed, toothy cartoon squirrels in a loud retro carnival cabinet. Players bonk squirrels against a 45-second clock, build streak multipliers that add time, dodge stuffed dynamite dummies, enter their name on local and global top 50 leaderboards, watch paper tickets feed out of a machine, then keep playing or tear them off to buy silly hammers and squirrel skins. It has slots for custom PNG character art.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#c4122b">
 <meta name="description" content="Bonk unhinged squirrels, win arcade tickets, buy ridiculous hammers. Free to play in your browser.">
@@ -205,6 +205,21 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 .item.eq .btn:disabled{background:var(--ink);color:var(--yel)}
 .foot{flex:none;background:var(--red);border-top:4px solid var(--ink);padding:12px 14px 18px;display:grid}
 #artSheet .body{color:var(--ink);background:#ffe9a3}
+#rows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+#rows li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 8px;align-items:center;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:8px 10px;cursor:pointer}
+#rows li:nth-child(1){background:var(--yel)}#rows li:nth-child(2){background:#dfe6f0}#rows li:nth-child(3){background:#ffb877}
+#rows li.me{outline:4px solid var(--pink);outline-offset:1px}
+#rows i{font:400 17px/1 var(--big);text-align:center}
+#rows b{font-weight:800;font-size:17px;line-height:1.25;overflow-wrap:anywhere;unicode-bidi:isolate;overflow:hidden;contain:paint;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#rows li.open b{display:block}
+#rows strong{font:400 18px/1.1 var(--big);text-align:right}#rows small{display:block;font:700 13px/1.3 Grandstander,sans-serif;color:#5d4a69}
+#boardMsg{margin:0 0 10px;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:12px;font-size:16px}#boardMsg:empty,#boardAgain[hidden]{display:none}#boardAgain{margin-bottom:12px}
+#nameBox{position:absolute;inset:0;z-index:44;background:#2a0a35d9;display:flex;justify-content:center;align-items:flex-start;padding:max(20px,7cqh) 16px 16px;overflow-y:auto}
+#nameBox form{width:min(100%,440px);background:var(--yel);color:var(--ink);border:5px solid var(--ink);border-radius:22px;padding:18px 16px;text-align:center;display:grid;gap:10px;animation:rise .28s cubic-bezier(.2,1.2,.4,1)}
+#nameBox h2{margin:0;font:400 clamp(26px,8.4cqw,40px)/1 var(--big);color:var(--red)}#nbS{font:400 clamp(40px,13cqw,64px)/1 var(--big)}
+#nbP{margin:0;font-size:17px;line-height:1.35}#nameBox label{font-size:16px;text-align:left}
+#nameIn{width:100%;min-height:52px;font:800 20px/1.2 Grandstander,"Trebuchet MS",sans-serif;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:14px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:auto}
+#nameIn:focus{outline:4px solid var(--pink);outline-offset:1px}#nbE{margin:0;font-size:15px;color:#a80f2a}#nbE:empty{display:none}
+#nameBox div{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}#nameBox .btn:disabled{opacity:.6}
 #artSheet .body>p{margin:0 0 12px;font-weight:500}
 #artSheet h3{font:400 18px/1.1 var(--big);margin:18px 0 8px}
 .slotrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px dashed #c99a1a}
@@ -219,18 +234,18 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 #stage{width:100vw}#field{inset:72px 42% 0 0}#hud{right:42%;grid-template-columns:auto 1fr auto}#hud>i:first-of-type{display:none}
 #machine,[data-view=result] #machine{left:58%;height:100%;border-left:5px solid var(--ink);border-top:0}#side{padding-top:56px}#plate{top:12px}
 [data-view=result] #res .q,#rankRow #resB,#res dl div:nth-child(n+3){display:none}#res dl{gap:1px}#res dl div{padding-bottom:1px}#res dt{font-size:14px}#res dd{font-size:16px}#wonP{margin-top:3px}#res h2{font-size:17px;margin:0 0 4px}#won{font-size:32px}[data-view=result] #side{padding-top:12px}#rankRow{padding-right:34px}[data-view=result] #floor{bottom:160px}[data-view=result] #machine::after{height:154px}#acts .btn{min-height:62px;font-size:15px}#acts #shareRow .btn{min-height:44px;font-size:13px}#acts{bottom:12px}
-#title{display:none;flex-wrap:wrap}[data-view=title] #title{display:grid;grid-template:34px auto 1fr/1fr 1fr}.awn{grid-column:1/-1;justify-self:stretch}#logo{font-size:8.6cqw}#hero{grid-area:2/2/4/3;justify-self:stretch;align-self:stretch}#menu{background:none;align-self:end;justify-self:stretch;gap:10px}#play{min-height:56px}}
+#title{display:none;flex-wrap:wrap}[data-view=title] #title{display:grid;grid-template:34px auto 1fr/1fr 1fr}.awn{grid-column:1/-1;justify-self:stretch}#logo{font-size:8.6cqw}#hero{grid-area:2/2/4/3;justify-self:stretch;align-self:stretch}#nameBox form{padding:10px 14px;gap:6px}#nbS{font-size:30px}#nameBox{padding-top:8px}#menu{background:none;align-self:end;justify-self:stretch;gap:10px}#play{min-height:56px}}
 #res dd{white-space:nowrap}
 @container(max-height:830px){#res .q{display:none}#res dl{gap:5px}#wonP{margin-top:8px}}
 @container(max-height:750px){#res dl div:nth-child(n+7){display:none}}@container(max-height:700px){#res dl div:nth-child(n+6){display:none}}@container(max-height:665px){#res dl div:nth-child(n+5){display:none}}@container(max-height:615px){#res dl div:nth-child(n+4){display:none}}
-@media(prefers-reduced-motion:reduce){.idle,.spk,#rank.on,.bulbs,#hham,#time b,.sheet.on{animation:none!important}#machine{transition:none}}
+@media(prefers-reduced-motion:reduce){.idle,.spk,#rank.on,#nameBox form,.bulbs,#hham,#time b,.sheet.on{animation:none!important}#machine{transition:none}}
 </style>
 <section id="title">
   <i class="awn"></i>
   <h1 id="logo" aria-label="Crack-a-Squirl"></h1>
   <div id="hero"><div id="hham"></div></div>
   <div id="menu"><p id="note">Streaks win points and time. Don't hit the dynamite!</p>
-    <button class="btn" id="play">Play</button><button class="btn" id="toShop">Prize counter</button><button class="btn w" id="toArt">Add my art</button></div>
+    <button class="btn" id="play">Play</button><button class="btn" id="toShop">Prize counter</button><button class="btn" id="toBoard">High scores</button><button class="btn w" id="toArt">Add my art</button></div>
 </section>
 <button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v6h4l6 5V5l-6 5z" fill="currentColor"/><path class="wv" d="M18 9.5q2.500 3.500 0 7M21.500 6.500q4.500 6.500 0 13"/><path class="x" d="M18 10l6 6M24 10l-6 6"/></svg></button>
 
@@ -240,6 +255,13 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
   <div class="tabs" role="tablist"><button role="tab" id="tabH" data-tab="hammers">Hammers</button><button role="tab" id="tabS" data-tab="squirrels">Squirrels</button></div>
   <div class="body"><div id="goods"></div></div>
   <div class="foot"><button class="btn" id="shopPlay">Play a round</button></div>
+</section>
+
+<section class="sheet" id="board" role="dialog" aria-label="High scores">
+  <i class="awn"></i>
+  <header><h2>High scores</h2><button class="x" data-close aria-label="Close high scores">X</button></header>
+  <div class="tabs" role="tablist"><button role="tab" id="tabL" data-board="local">This device</button><button role="tab" id="tabG" data-board="global">Global</button></div>
+  <div class="body"><p id="boardMsg" role="status"></p><button class="btn" id="boardAgain" hidden>Try again</button><ol id="rows"></ol></div>
 </section>
 
 <section class="sheet" id="artSheet" role="dialog" aria-label="Add my art">
@@ -252,6 +274,12 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
   </div>
   <input type="file" id="artFile" accept="image/png,image/webp,image/*" hidden>
 </section>
+<div id="nameBox" role="dialog" aria-label="Enter your name" hidden><form id="nameForm">
+  <h2>High score!</h2><b id="nbS">0</b><p id="nbP"></p>
+  <label for="nameIn">Your name</label><input id="nameIn" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+  <p id="nbE" role="alert"></p>
+  <div><button class="btn w" type="button" id="nameNo">Skip</button><button class="btn" type="submit" id="nameOk" style="background:var(--pink)">Save</button></div>
+</form></div>
 <div id="peek" role="dialog" aria-label="Your screenshot" hidden><p>Press and hold the picture to save it</p><img id="peekI" alt="Your Crack-a-Squirl results"><button class="btn" id="peekX">Done</button></div>
 <div id="pause" hidden>Paused<button class="btn" id="resume">Back to bonking</button></div>
 </main>
@@ -305,6 +333,8 @@ const CFG = {
   missPenalty: 10,               // points lost for any swing that hits nothing (score stops at 0)
   pointsPerTicket: 50,
   minTickets: 3,
+  boardSize: 50,                 // how many scores each leaderboard keeps
+  firebaseProject: '',           // Firebase project ID for the global leaderboard ('' = this device only)
   shareLink: 'https://masterdream151.github.io/crack-a-squirl/', // sent along with the score
 // "Add my art" is hidden on the public GitHub site. Add #art to the end of the address to show it.
   showArtButton: !location.hostname.endsWith('.github.io') || location.hash === '#art'
@@ -580,8 +610,8 @@ function boom(h){ const r=rel(h.el), x=r.x+r.w/2, y=r.y+r.h*.25; set(h,'hit'); G
   $('#flash').animate([{opacity:calm?.25:.75},{opacity:0}],{duration:320}); try{ navigator.vibrate?.([60,30,90]); }catch(_){} text(x,y,'Kaboom!','word',900,30); if(lost) text(x,y+hw*.4,'-'+lost,'neg',1000,20); addTime(-CFG.bombTime); if(had>2) text(SW/2,field.offsetTop+field.offsetHeight*.5,'Streak lost','',900,30); hud(); }
 function wallet(n=save.wallet){ $('#walN').textContent=$('#shopN').textContent=Math.round(n); }
 function banner(t,ms){ const b=$('#ban'); b.textContent=t; b.getAnimations().forEach(a=>a.cancel()); b.animate([{transform:'scale(.2) rotate(-8deg)',opacity:0},{transform:'scale(1.150) rotate(-4deg)',opacity:1,offset:.2},{transform:'scale(1) rotate(-4deg)',opacity:1,offset:.8},{transform:'scale(1.400) rotate(-4deg)',opacity:0}],{duration:ms}); }
-let busy=false;
-async function startRound(){ if(busy) return; busy=true; closeSheets(); Object.assign(G,{on:false,clock:0,next:300,score:0,streak:0,bestStreak:0,hits:0,dodged:0,misses:0,bombs:0,left:CFG.roundSeconds*1000,escaped:0,last:-1,sec:CFG.roundSeconds}); holes.forEach(h=>{ set(h,'down'); h.y=0; h.judge=0; h.sq.style.transform='translateY(110%)'; });
+let busy=false, asking=null;
+async function startRound(){ if(busy) return; busy=true; asking=null; $('#nameBox').hidden=true; closeSheets(); Object.assign(G,{on:false,clock:0,next:300,score:0,streak:0,bestStreak:0,hits:0,dodged:0,misses:0,bombs:0,left:CFG.roundSeconds*1000,escaped:0,last:-1,sec:CFG.roundSeconds}); holes.forEach(h=>{ set(h,'down'); h.y=0; h.judge=0; h.sq.style.transform='translateY(110%)'; });
   hud(); $('#time').classList.remove('low'); $('#timeN').textContent=CFG.roundSeconds; $('#bar').style.transform='none'; view('play'); await wait(350); banner('Ready?',800); SND.ready(); await wait(800); banner('Whack!',600); SND.go(); await wait(280); G.on=true; busy=false; if(document.hidden) pause(); }
 function tickRound(dt){
   // G.clock = time played (drives difficulty), G.left = time on the clock (streaks add, bombs take away)
@@ -623,16 +653,60 @@ async function endRound(){ holes.forEach(h=>{ if(h.judge>0) settle(h); }); G.on=
   const won=Math.max(CFG.minTickets,Math.floor(G.score/CFG.pointsPerTicket)), rec=G.score>save.best, before=save.hanging; if(rec) save.best=G.score; save.hanging+=won; store();
   const l=rankOf(G.score), up=RANKS[RANKS.indexOf(l)+1]; $('#resH').textContent=l[2]; $('#resQ').textContent=l[3]; $('#rank').textContent=l[1]; $('#rank').style.color=l[4]; $('#rank').className=l[1].length>1?'two':'';
   $('#resB').textContent=rec&&G.score?'New best!':''; $('#resN').textContent=up?`${up[1]} at ${up[0].toLocaleString('en-US')}`:'Top rank!'; $('#rT').textContent=clockText(G.clock); shot=null; makeShot(l,G.score,clockText(G.clock)).then(b=>shot=b).catch(()=>{}); $('#rS').textContent=G.score.toLocaleString('en-US'); $('#rB').textContent=G.hits; $('#rC').textContent=`${G.bestStreak} (x${mult(G.bestStreak)})`; $('#rF').textContent=G.dodged; $('#rM').textContent=G.misses; $('#rX').textContent=G.bombs; stage.removeAttribute('data-hot'); $('#won').textContent=before; $('#takeS').textContent=`Bank ${save.hanging} and go shopping`;
+  const entry={ id:newId(), score:G.score, ms:Math.max(1,Math.round(G.clock)), at:Date.now() }; if(G.score>0) loadGlobal(120000).catch(()=>{}); // so the global spot is known by the time the tickets stop
   await wait(1250); $('#acts').classList.add('wait'); view('result'); await wait(650);
   const step=Math.ceil(won/70), per=clamp(3000/(won/step),32,95); // ticket feed with the chattering ticks; big wins feed several at a time
   for(let i=0;i<won;){ const n=Math.min(step,won-i), a=before+i, t0=performance.now(); i+=n; SND.tick(i); $('#won').textContent=a+n; await new Promise(r=>{ const f=now=>{ const q=clamp((now-t0)/per,0,1); strip.len=a+n*Math.min(1,q*1.400); q<1?requestAnimationFrame(f):r(); }; requestAnimationFrame(f); setTimeout(r,per+400); }); }
-  strip.len=save.hanging; strip.kick=1; await wait(200); $('#rank').classList.add('on'); SND.stamp(); shake($('#machine'),5); await wait(300); $('#acts').classList.remove('wait'); busy=false; }
+  strip.len=save.hanging; strip.kick=1; await wait(200); $('#rank').classList.add('on'); SND.stamp(); shake($('#machine'),5); await wait(300); $('#acts').classList.remove('wait'); busy=false; askName(entry); }
 $('#keep').onclick=()=>{ if(busy) return; SND.ui(); startRound(); };
-$('#take').onclick=async()=>{ if(busy||!save.hanging) return; busy=true; $('#acts').classList.add('wait'); const n=save.hanging, from=save.wallet; save.wallet+=n; save.hanging=0; store();
+$('#take').onclick=async()=>{ if(busy||!save.hanging) return; busy=true; asking=null; $('#acts').classList.add('wait'); const n=save.hanging, from=save.wallet; save.wallet+=n; save.hanging=0; store();
   SND.rip(); strip.tear=.001; const g=geom(n); burst(g.x,g.y0+6,'paper',22,.7); shake($('#machine'),5); await wait(380);
   const c=Math.min(n,34), w=rel($('#wal')); let got=0; strip.len=0; strip.tear=0;
   for(let i=0;i<c;i++){ const q=i/c; strip.fly.push({ x:g.x+rnd(-8,8), y:lerp(g.floor-10,g.y0+20,q), tx:w.x+w.w/2, ty:w.y+w.h/2, t:-i*.028, d:.55, w:g.w, r:rnd(-3,3), i, done(){ got++; wallet(from+n*got/c); SND.bank(got); $('#wal').animate([{transform:'scale(1.180)'},{transform:'none'}],{duration:120}); } }); }
   $('#won').textContent='0'; await wait(c*28+780); wallet(); await wait(250); view('title'); note(); busy=false; openShop('hammers'); };
+
+/* ================= LEADERBOARDS =================
+   This device: localStorage. Global: Firestore over plain web requests, guarded by firestore.rules. */
+const BKEY='crack-a-squirl-scores', newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(36).padStart(2,'0')).join('');
+let local=[]; try{ local=JSON.parse(localStorage.getItem(BKEY)||'[]').filter(e=>e&&e.score>0); }catch(e){}
+const sorted = a => a.sort((x,y)=>y.score-x.score||x.at-y.at).slice(0,CFG.boardSize);
+const placeIn = (a,sc) => { const p=1+a.filter(e=>e.score>=sc).length; return p<=CFG.boardSize?p:0; }; // 0 = did not make the board
+const FS = path => `https://firestore.googleapis.com/v1/projects/${CFG.firebaseProject}/databases/(default)/documents${path}`;
+async function api(path,body){ const c=new AbortController(), t=setTimeout(()=>c.abort(),9000); try{ const q=await fetch(FS(path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal}); if(!q.ok) throw Error('http '+q.status); return await q.json(); } finally{ clearTimeout(t); } }
+let world=null, worldAt=0, worldP=null;
+function loadGlobal(maxAge=30000){ if(!CFG.firebaseProject) return Promise.reject(Error('off')); if(world&&Date.now()-worldAt<maxAge) return Promise.resolve(world); if(worldP) return worldP;
+  return worldP=api(':runQuery',{structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:CFG.boardSize}}).then(rs=>{
+    world=sorted(rs.filter(x=>x.document).map(({document:d})=>({ id:d.name.split('/').pop(), name:d.fields.name?.stringValue||'?', score:+(d.fields.score?.integerValue||0), ms:+(d.fields.ms?.integerValue||0), at:Date.parse(d.createTime)||0 }))); worldAt=Date.now(); return world; }).finally(()=>worldP=null); }
+async function postGlobal(e){ await api(':commit',{writes:[{ update:{ name:`projects/${CFG.firebaseProject}/databases/(default)/documents/scores/${e.id}`, fields:{ name:{stringValue:e.name}, score:{integerValue:String(e.score)}, ms:{integerValue:String(e.ms)} } }, updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}], currentDocument:{exists:false} }]}); world=sorted([...(world||[]).filter(x=>x.id!==e.id),e]); worldAt=Date.now(); }
+
+/* name entry: opens after any round that lands in a top 50 */
+async function askName(e){ if(!e.score) return; asking=e; const show=()=>{ if(asking!==e||e.saved) return; const l=placeIn(local,e.score), g=world?placeIn(world,e.score):0; if(!l&&!g) return; const fresh=$('#nameBox').hidden;
+    $('#nbP').textContent=[g&&`#${g} in the world`,l&&`#${l} on this device`].filter(Boolean).join(', '); if(!fresh||document.querySelector('.sheet.on')) return;
+    $('#nbS').textContent=e.score.toLocaleString('en-US'); $('#nbE').textContent=''; $('#nameIn').value=save.name||''; $('#nameOk').disabled=false; $('#nameOk').textContent='Save'; $('#nameNo').textContent='Skip'; $('#nameBox').hidden=false; SND.go(); };
+  const g=loadGlobal(120000).then(()=>1,()=>0); await Promise.race([g,wait(1500)]); show(); g.then(show); }
+$('#nameNo').onclick=()=>{ SND.ui(); const e=asking; asking=null; $('#nameBox').hidden=true; if(e?.saved) openBoard('local',e.id); };
+$('#nameForm').onsubmit=async ev=>{ ev.preventDefault(); const e=asking; if(!e||$('#nameOk').disabled) return; $('#nameIn').blur(); scrollTo(0,0);
+  e.name=$('#nameIn').value.trim()||'Mystery Squirl'; save.name=$('#nameIn').value.trim(); store();
+  local=sorted([...local.filter(x=>x.id!==e.id),{id:e.id,name:e.name,score:e.score,ms:e.ms,at:e.at}]); try{ localStorage.setItem(BKEY,JSON.stringify(local)); }catch(_){} e.saved=true;
+  if(CFG.firebaseProject){ $('#nameOk').disabled=true; $('#nameOk').textContent='Saving'; $('#nbE').textContent=''; let where='local';
+    try{ const w=await loadGlobal(120000); if(placeIn(w.filter(x=>x.id!==e.id),e.score)){ await postGlobal(e); where='global'; } }
+    catch(_){ if(asking!==e) return; $('#nbE').textContent=[...e.name].length>2000?'Saved on this device. That name is too long for the global board.':"Saved on this device, but the global board didn't answer."; $('#nameOk').disabled=false; $('#nameOk').textContent='Try again'; $('#nameNo').textContent='Done'; return; }
+    if(asking!==e) return; SND.buy(); asking=null; $('#nameBox').hidden=true; openBoard(where,e.id);
+  } else { SND.buy(); asking=null; $('#nameBox').hidden=true; openBoard('local',e.id); } };
+
+/* the board itself; names are always written as plain text, never as page code */
+let boardTab='local', mineId='';
+function drawRows(list){ $('#rows').replaceChildren(...list.map((e,i)=>{ const li=document.createElement('li'), n=document.createElement('i'), nm=document.createElement('b'), sc=document.createElement('strong'), sm=document.createElement('small'), R=rankOf(e.score); n.textContent=i+1; nm.textContent=e.name; nm.dir='auto'; sc.textContent=e.score.toLocaleString('en-US'); sm.textContent=`Rank ${R[1]}, ${clockText(e.ms)}`; sc.append(sm); li.append(n,nm,sc); if(e.id===mineId) li.className='me'; li.onclick=()=>li.classList.toggle('open'); return li; })); $('#rows .me')?.scrollIntoView({block:'center'}); }
+async function showBoard(t){ boardTab=t; $('#tabL').setAttribute('aria-selected',t==='local'); $('#tabG').setAttribute('aria-selected',t==='global'); $('#boardAgain').hidden=true; $('#board .body').scrollTop=0; const m=$('#boardMsg');
+  if(t==='local'){ m.textContent=local.length?'':'No scores yet. Go bonk something.'; return drawRows(local); }
+  if(!CFG.firebaseProject){ m.textContent='The global board opens soon. Your scores are still being kept on this device.'; return drawRows([]); }
+  m.textContent=world?'':'Loading scores from everywhere...'; drawRows(world||[]);
+  try{ const w=await loadGlobal(); if(boardTab!=='global') return; m.textContent=w.length?'':'Nobody is on the global board yet. Be the first.'; drawRows(w); }
+  catch(_){ if(boardTab!=='global') return; m.textContent=`Couldn't reach the global board. It works at ${CFG.shareLink.replace(/^https?:\/\/|\/$/g,'')} when you're online.`; $('#boardAgain').hidden=false; } }
+function openBoard(t='local',id=''){ mineId=id; closeSheets(); $('#board').classList.add('on'); showBoard(t); }
+document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{ SND.ui(); showBoard(b.dataset.board); });
+$('#boardAgain').onclick=()=>{ SND.ui(); showBoard('global'); };
+$('#toBoard').onclick=()=>{ SND.ui(); openBoard(CFG.firebaseProject?'global':'local'); };
 
 /* ---- sharing: the phone's own share menu, with fallbacks where there isn't one ---- */
 let shot=null; const sayT={};
@@ -699,7 +773,7 @@ $('#play').onclick=()=>{ SND.ui(); startRound(); };
 hero.el.addEventListener('pointerdown',e=>{ e.preventDefault(); mouse=false; const r=rel(hero.el), x=r.x+r.w/2, y=r.y+r.h*.12; if(!canHit(hero)) return; set(hero,'hit'); heroNext=650; SND[save.hammer](); SND.yelp(); swing(x,y,r.w*.9); burst(x,y,HM().fx,20,1.300); text(x,y+r.h*.1,HM().word,'word',800); shake($('#title'),HM().shake); });
 const closeSheets=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{ SND.ui(); closeSheets(); note(); });
-addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheets(); if(e.key==='m') $('#mute').click(); });
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; if(e.key==='Escape') closeSheets(); if(e.key==='m') $('#mute').click(); });
 let tab='hammers';
 function openShop(t=tab){ tab=t; goods(); closeSheets(); $('#shop').classList.add('on'); $('#shop .body').scrollTop=0; }
 function goods(){ wallet(); $('#tabH').setAttribute('aria-selected',tab==='hammers'); $('#tabS').setAttribute('aria-selected',tab==='squirrels'); const list=tab==='hammers'?HAMMERS:SQUIRRELS, eq=save[tab==='hammers'?'hammer':'squirrel'];
@@ -709,7 +783,7 @@ $('#goods').onclick=e=>{ const b=e.target.closest('[data-id]'); if(!b||b.disable
   save[tab==='hammers'?'hammer':'squirrel']=id; store(); dress(); goods(); };
 $('#toShop').onclick=()=>{ SND.ui(); openShop(); }; $('#shopPlay').onclick=()=>{ SND.ui(); startRound(); };
 $('#toArt').onclick=()=>{ SND.ui(); slots(); closeSheets(); $('#artSheet').classList.add('on'); };
-if(!CFG.showArtButton){ $('#toArt').hidden=true; $('#toShop').style.gridColumn='1/-1'; }
+$('#toArt').style.gridColumn='1/-1'; if(!CFG.showArtButton) $('#toArt').hidden=true;
 function slots(){ const cell=(k,id,st,art,l)=>{ const key=`${k}/${id}/${st}`; return `<button class="pick ${mine[key]?'mine':''}" data-key="${key}" aria-label="${l}">${art}<em>${mine[key]?'Remove':st==='bonked'?'Bonked':k==='hammers'?'Hammer':'Popped up'}</em></button>`; };
   $('#slots').innerHTML='<h3>Squirrels</h3>'+SQUIRRELS.map(s=>`<div class="slotrow"><span>${s.name}</span>${cell('squirrels',s.id,'up',upArt(s.id),s.name+' popped up')}${cell('squirrels',s.id,'bonked',koArt(s.id),s.name+' bonked')}</div>`).join('')+`<h3>Dynamite dummy</h3><div class="slotrow"><span>Stuffed squirrel bomb</span>${cell('bomb','dummy','up',bUp(),'Bomb popped up')}${cell('bomb','dummy','bonked',bKo(),'Bomb exploding')}</div>`+'<h3>Hammers</h3>'+HAMMERS.map(h=>`<div class="slotrow"><span>${h.name}</span>${cell('hammers',h.id,'up',hamArt(h.id),h.name)}</div>`).join(''); }
 let slotKey=''; const msg=t=>{ $('#artMsg').textContent=t; $('#artSheet .body').scrollTop=0; };
@@ -727,8 +801,8 @@ $('#mute').onclick=()=>{ save.mute=!save.mute; store(); muteUI(); if(!save.mute)
 function pause(){ if(!G.on) return; G.paused=true; $('#pause').hidden=false; }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
 $('#resume').onclick=()=>{ $('#pause').hidden=true; G.paused=false; };
-['gesturestart','dblclick','contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{ if(!e.target.closest?.('#peek')) e.preventDefault(); },{passive:false}));
-document.addEventListener('touchmove',e=>{ if(!e.target.closest?.('.body')) e.preventDefault(); },{passive:false});
+['gesturestart','dblclick','contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{ if(!e.target.closest?.('#peek,#nameIn')) e.preventDefault(); },{passive:false}));
+document.addEventListener('touchmove',e=>{ if(!e.target.closest?.('.body,#nameBox')) e.preventDefault(); },{passive:false});
 
 layout(); dress(); wallet(); muteUI(); note(); hud(); requestAnimationFrame(frame);
 DB.all().then(()=>{ if(Object.keys(mine).length) dress(); });

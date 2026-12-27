@@ -32,6 +32,12 @@ The whole game is one file: `index.html`. Open it in any modern browser to play.
 
 Change them in the `RANKS` list in `index.html`.
 
+## Leaderboards
+
+Any round that makes a top 50 asks for a name. **This device** scores stay in the player's browser. **Global** scores live in Cloud Firestore, in a collection called `scores`.
+
+To set up the global board: create a Firebase project, create a Firestore database in production mode, publish the rules in `firestore.rules`, then put the project ID in `firebaseProject` near the top of the script in `index.html`. No keys are needed. To remove a score, delete it from the `scores` collection in the Firebase console.
+
 ## Sharing
 
 **Send score** opens the phone's share menu with a message and a link. **Share screenshot** sends a picture of the results along with the message. The arrow next to it downloads the picture. Where there is no share menu, the game copies the message or shows the picture to save.
