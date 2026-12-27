@@ -21,5 +21,14 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow update, delete: if false;
     }
+    // Saved progress: each signed-in player can only touch their own.
+    match /saves/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json', 'at'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 200000
+        && request.resource.data.at == request.time;
+    }
   }
 }

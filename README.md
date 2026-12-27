@@ -4,7 +4,7 @@ A touchscreen whack-a-mole arcade game with unhinged squirrels, paper tickets an
 
 **Play it here: https://masterdream151.github.io/crack-a-squirl/**
 
-The whole game is one file: `index.html`. Open it in any modern browser to play. There is nothing to install or build.
+The whole game is one file: `index.html`. Accounts are an optional extra in `firebase.bundle.js`. Open it in any modern browser to play. There is nothing to install or build.
 
 ## How to play
 
@@ -37,6 +37,12 @@ Change them in the `RANKS` list in `index.html`.
 Any round that makes a top 50 asks for a name. **This device** scores stay in the player's browser. **Global** scores live in Cloud Firestore, in a collection called `scores`.
 
 To set up the global board: create a Firebase project, create a Firestore database in production mode, publish the rules in `firestore.rules`, then put the project ID in `firebaseProject` near the top of the script in `index.html`. No keys are needed. To remove a score, delete it from the `scores` collection in the Firebase console.
+
+## Accounts
+
+Players can sign in with Google, email, or as a guest to save their tickets and prizes. Text-message sign-in is built but off: it needs the Firebase project on the Blaze plan, then `phone: true` in `firebase-config.js`. Game Center only works in native Apple apps, so it is not offered here.
+
+After changing `firebase/firebase.js`, run `npm install` and `npm run build:firebase`.
 
 ## Sharing
 

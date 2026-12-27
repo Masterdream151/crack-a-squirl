@@ -1,0 +1,13 @@
+{
+  "name": "crack-a-squirl",
+  "private": true,
+  "type": "module",
+  "description": "Touchscreen whack-a-mole arcade game with unhinged squirrels",
+  "scripts": {
+    "build:firebase": "esbuild firebase/firebase.js --bundle --minify --format=esm --target=es2020 --external:./firebase-config.js --legal-comments=none --outfile=firebase.bundle.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1"
+  }
+}
