@@ -213,13 +213,13 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 #rows b{font-weight:800;font-size:17px;line-height:1.25;overflow-wrap:anywhere;unicode-bidi:isolate;overflow:hidden;contain:paint;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#rows li.open b{display:block}
 #rows strong{font:400 18px/1.1 var(--big);text-align:right}#rows small{display:block;font:700 13px/1.3 Grandstander,sans-serif;color:#5d4a69}
 #boardMsg{margin:0 0 10px;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:12px;font-size:16px}#boardMsg:empty,#boardAgain[hidden]{display:none}#boardAgain{margin-bottom:12px}
-#nameBox{position:absolute;inset:0;z-index:44;background:#2a0a35d9;display:flex;justify-content:center;align-items:flex-start;padding:max(20px,7cqh) 16px 16px;overflow-y:auto}
-#nameBox form{width:min(100%,440px);background:var(--yel);color:var(--ink);border:5px solid var(--ink);border-radius:22px;padding:18px 16px;text-align:center;display:grid;gap:10px;animation:rise .28s cubic-bezier(.2,1.2,.4,1)}
-#nameBox h2{margin:0;font:400 clamp(26px,8.4cqw,40px)/1 var(--big);color:var(--red)}#nbS{font:400 clamp(40px,13cqw,64px)/1 var(--big)}
-#nbP{margin:0;font-size:17px;line-height:1.35}#nameBox label{font-size:16px;text-align:left}
+:is(#nameBox,#askBox){position:absolute;inset:0;z-index:44;background:#2a0a35d9;display:flex;justify-content:center;align-items:flex-start;padding:max(20px,7cqh) 16px 16px;overflow-y:auto}
+:is(#nameBox,#askBox) form{width:min(100%,440px);background:var(--yel);color:var(--ink);border:5px solid var(--ink);border-radius:22px;padding:18px 16px;text-align:center;display:grid;gap:10px;animation:rise .28s cubic-bezier(.2,1.2,.4,1)}
+:is(#nameBox,#askBox) h2{margin:0;font:400 clamp(26px,8.4cqw,40px)/1 var(--big);color:var(--red)}#nbS{font:400 clamp(40px,13cqw,64px)/1 var(--big)}
+#nbP{margin:0;font-size:17px;line-height:1.35}:is(#nameBox,#askBox) label{font-size:16px;text-align:left}
 #nameIn{width:100%;min-height:52px;font:800 20px/1.2 Grandstander,"Trebuchet MS",sans-serif;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:14px;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:auto}
 #nameIn:focus{outline:4px solid var(--pink);outline-offset:1px}#nbE{margin:0;font-size:15px;color:#a80f2a}#nbE:empty{display:none}
-#nameBox div{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}#nameBox .btn:disabled{opacity:.6}
+:is(#nameBox,#askBox) div{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}:is(#nameBox,#askBox) .btn:disabled{opacity:.6}
 #artSheet .body>p{margin:0 0 12px;font-weight:500}
 #artSheet h3{font:400 18px/1.1 var(--big);margin:18px 0 8px}
 .slotrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px dashed #c99a1a}
@@ -234,11 +234,11 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
 #stage{width:100vw}#field{inset:72px 42% 0 0}#hud{right:42%;grid-template-columns:auto 1fr auto}#hud>i:first-of-type{display:none}
 #machine,[data-view=result] #machine{left:58%;height:100%;border-left:5px solid var(--ink);border-top:0}#side{padding-top:56px}#plate{top:12px}
 [data-view=result] #res .q,#rankRow #resB,#res dl div:nth-child(n+3){display:none}#res dl{gap:1px}#res dl div{padding-bottom:1px}#res dt{font-size:14px}#res dd{font-size:16px}#wonP{margin-top:3px}#res h2{font-size:17px;margin:0 0 4px}#won{font-size:32px}[data-view=result] #side{padding-top:12px}#rankRow{padding-right:34px}[data-view=result] #floor{bottom:160px}[data-view=result] #machine::after{height:154px}#acts .btn{min-height:62px;font-size:15px}#acts #shareRow .btn{min-height:44px;font-size:13px}#acts{bottom:12px}
-#title{display:none;flex-wrap:wrap}[data-view=title] #title{display:grid;grid-template:34px auto 1fr/1fr 1fr}.awn{grid-column:1/-1;justify-self:stretch}#logo{font-size:8.6cqw}#hero{grid-area:2/2/4/3;justify-self:stretch;align-self:stretch}#nameBox form{padding:10px 14px;gap:6px}#nbS{font-size:30px}#nameBox{padding-top:8px}#menu{background:none;align-self:end;justify-self:stretch;gap:10px}#play{min-height:56px}}
+#title{display:none;flex-wrap:wrap}[data-view=title] #title{display:grid;grid-template:34px auto 1fr/1fr 1fr}.awn{grid-column:1/-1;justify-self:stretch}#logo{font-size:8.6cqw}#hero{grid-area:2/2/4/3;justify-self:stretch;align-self:stretch}:is(#nameBox,#askBox) form{padding:10px 14px;gap:6px}#nbS{font-size:30px}:is(#nameBox,#askBox){padding-top:8px}#menu{background:none;align-self:end;justify-self:stretch;gap:10px}#play{min-height:56px}}
 #res dd{white-space:nowrap}
 @container(max-height:830px){#res .q{display:none}#res dl{gap:5px}#wonP{margin-top:8px}}
 @container(max-height:750px){#res dl div:nth-child(n+7){display:none}}@container(max-height:700px){#res dl div:nth-child(n+6){display:none}}@container(max-height:665px){#res dl div:nth-child(n+5){display:none}}@container(max-height:615px){#res dl div:nth-child(n+4){display:none}}
-@media(prefers-reduced-motion:reduce){.idle,.spk,#rank.on,#nameBox form,.bulbs,#hham,#time b,.sheet.on{animation:none!important}#machine{transition:none}}
+@media(prefers-reduced-motion:reduce){.idle,.spk,#rank.on,:is(#nameBox,#askBox) form,.bulbs,#hham,#time b,.sheet.on{animation:none!important}#machine{transition:none}}
 </style>
 <section id="title">
   <i class="awn"></i>
@@ -279,6 +279,10 @@ radial-gradient(circle at 34% 34%,var(--yel) 0 6px,transparent 7px),radial-gradi
   <label for="nameIn">Your name</label><input id="nameIn" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
   <p id="nbE" role="alert"></p>
   <div><button class="btn w" type="button" id="nameNo">Skip</button><button class="btn" type="submit" id="nameOk" style="background:var(--pink)">Save</button></div>
+</form></div>
+<div id="askBox" role="dialog" aria-label="Send your saved scores" hidden><form onsubmit="return false">
+  <h2>Global scores are open!</h2><p id="askP" style="margin:0;font-size:17px;line-height:1.35"></p>
+  <div><button class="btn w" type="button" id="askNo">No thanks</button><button class="btn" type="button" id="askOk" style="background:var(--pink)">Send them</button></div>
 </form></div>
 <div id="peek" role="dialog" aria-label="Your screenshot" hidden><p>Press and hold the picture to save it</p><img id="peekI" alt="Your Crack-a-Squirl results"><button class="btn" id="peekX">Done</button></div>
 <div id="pause" hidden>Paused<button class="btn" id="resume">Back to bonking</button></div>
@@ -334,7 +338,7 @@ const CFG = {
   pointsPerTicket: 50,
   minTickets: 3,
   boardSize: 50,                 // how many scores each leaderboard keeps
-  firebaseProject: '',           // Firebase project ID for the global leaderboard ('' = this device only)
+  firebaseProject: 'crack-a-squirl',           // Firebase project ID for the global leaderboard ('' = this device only)
   shareLink: 'https://masterdream151.github.io/crack-a-squirl/', // sent along with the score
 // "Add my art" is hidden on the public GitHub site. Add #art to the end of the address to show it.
   showArtButton: !location.hostname.endsWith('.github.io') || location.hash === '#art'
@@ -673,7 +677,8 @@ const sorted = a => a.sort((x,y)=>y.score-x.score||x.at-y.at).slice(0,CFG.boardS
 const placeIn = (a,sc) => { const p=1+a.filter(e=>e.score>=sc).length; return p<=CFG.boardSize?p:0; }; // 0 = did not make the board
 const FS = path => `https://firestore.googleapis.com/v1/projects/${CFG.firebaseProject}/databases/(default)/documents${path}`;
 async function api(path,body){ const c=new AbortController(), t=setTimeout(()=>c.abort(),9000); try{ const q=await fetch(FS(path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal}); if(!q.ok) throw Error('http '+q.status); return await q.json(); } finally{ clearTimeout(t); } }
-let world=null, worldAt=0, worldP=null;
+let world=null, worldAt=0, worldP=null; const notOpen = e => /http 40[034]/.test(e.message);
+const keepLocal = () => { try{ localStorage.setItem(BKEY,JSON.stringify(local)); }catch(_){} }, sentLocal = (id,v=1) => { local.forEach(x=>{ if(x.id===id) x.g=v; }); keepLocal(); }; // g: 1 = on the global board, 'no' = player said no
 function loadGlobal(maxAge=30000){ if(!CFG.firebaseProject) return Promise.reject(Error('off')); if(world&&Date.now()-worldAt<maxAge) return Promise.resolve(world); if(worldP) return worldP;
   return worldP=api(':runQuery',{structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:CFG.boardSize}}).then(rs=>{
     world=sorted(rs.filter(x=>x.document).map(({document:d})=>({ id:d.name.split('/').pop(), name:d.fields.name?.stringValue||'?', score:+(d.fields.score?.integerValue||0), ms:+(d.fields.ms?.integerValue||0), at:Date.parse(d.createTime)||0 }))); worldAt=Date.now(); return world; }).finally(()=>worldP=null); }
@@ -687,9 +692,9 @@ async function askName(e){ if(!e.score) return; asking=e; const show=()=>{ if(as
 $('#nameNo').onclick=()=>{ SND.ui(); const e=asking; asking=null; $('#nameBox').hidden=true; if(e?.saved) openBoard('local',e.id); };
 $('#nameForm').onsubmit=async ev=>{ ev.preventDefault(); const e=asking; if(!e||$('#nameOk').disabled) return; $('#nameIn').blur(); scrollTo(0,0);
   e.name=$('#nameIn').value.trim()||'Mystery Squirl'; save.name=$('#nameIn').value.trim(); store();
-  local=sorted([...local.filter(x=>x.id!==e.id),{id:e.id,name:e.name,score:e.score,ms:e.ms,at:e.at}]); try{ localStorage.setItem(BKEY,JSON.stringify(local)); }catch(_){} e.saved=true;
+  local=sorted([...local.filter(x=>x.id!==e.id),{id:e.id,name:e.name,score:e.score,ms:e.ms,at:e.at}]); keepLocal(); e.saved=true;
   if(CFG.firebaseProject){ $('#nameOk').disabled=true; $('#nameOk').textContent='Saving'; $('#nbE').textContent=''; let where='local';
-    try{ const w=await loadGlobal(120000); if(placeIn(w.filter(x=>x.id!==e.id),e.score)){ await postGlobal(e); where='global'; } }
+    try{ const w=await loadGlobal(120000).catch(x=>{ if(notOpen(x)) return null; throw x; }); if(w&&placeIn(w.filter(x=>x.id!==e.id),e.score)){ await postGlobal(e); sentLocal(e.id); where='global'; } }
     catch(_){ if(asking!==e) return; $('#nbE').textContent=[...e.name].length>2000?'Saved on this device. That name is too long for the global board.':"Saved on this device, but the global board didn't answer."; $('#nameOk').disabled=false; $('#nameOk').textContent='Try again'; $('#nameNo').textContent='Done'; return; }
     if(asking!==e) return; SND.buy(); asking=null; $('#nameBox').hidden=true; openBoard(where,e.id);
   } else { SND.buy(); asking=null; $('#nameBox').hidden=true; openBoard('local',e.id); } };
@@ -702,11 +707,18 @@ async function showBoard(t){ boardTab=t; $('#tabL').setAttribute('aria-selected'
   if(!CFG.firebaseProject){ m.textContent='The global board opens soon. Your scores are still being kept on this device.'; return drawRows([]); }
   m.textContent=world?'':'Loading scores from everywhere...'; drawRows(world||[]);
   try{ const w=await loadGlobal(); if(boardTab!=='global') return; m.textContent=w.length?'':'Nobody is on the global board yet. Be the first.'; drawRows(w); }
-  catch(_){ if(boardTab!=='global') return; m.textContent=`Couldn't reach the global board. It works at ${CFG.shareLink.replace(/^https?:\/\/|\/$/g,'')} when you're online.`; $('#boardAgain').hidden=false; } }
+  catch(x){ if(boardTab!=='global') return; if(notOpen(x)){ m.textContent='The global board opens soon. Your scores are still being kept on this device.'; return; } m.textContent=`Couldn't reach the global board. It works at ${CFG.shareLink.replace(/^https?:\/\/|\/$/g,'')} when you're online.`; $('#boardAgain').hidden=false; } }
 function openBoard(t='local',id=''){ mineId=id; closeSheets(); $('#board').classList.add('on'); showBoard(t); }
 document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{ SND.ui(); showBoard(b.dataset.board); });
 $('#boardAgain').onclick=()=>{ SND.ui(); showBoard('global'); };
 $('#toBoard').onclick=()=>{ SND.ui(); openBoard(CFG.firebaseProject?'global':'local'); };
+/* scores saved before the global board opened (or while it was down): ask once, then send */
+const unsent = () => local.filter(e=>!e.g&&e.name&&!world.some(w=>w.id===e.id)&&placeIn(world,e.score));
+async function offerOld(){ if(!local.some(e=>!e.g)) return; try{ await loadGlobal(); }catch(_){ return; } const n=unsent().length; if(!n||stage.dataset.view!=='title'||busy||document.querySelector('.sheet.on')) return;
+  $('#askP').textContent=n===1?`Send your saved score of ${unsent()[0].score.toLocaleString('en-US')} to the board everyone can see?`:`Send your ${n} saved scores, with the names you gave them, to the board everyone can see?`; $('#askBox').hidden=false; }
+$('#askNo').onclick=()=>{ SND.ui(); unsent().forEach(e=>e.g='no'); keepLocal(); $('#askBox').hidden=true; };
+$('#askOk').onclick=async()=>{ if($('#askOk').disabled) return; SND.ui(); $('#askOk').disabled=true; $('#askOk').textContent='Sending'; let last=''; for(const e of unsent()){ if(!placeIn(world,e.score)) continue; try{ await postGlobal(e); sentLocal(e.id); last=last||e.id; }catch(_){} } $('#askOk').disabled=false; $('#askOk').textContent='Send them'; $('#askBox').hidden=true; if(last) SND.buy(); openBoard('global',last); };
+if(CFG.firebaseProject) setTimeout(offerOld,900);
 
 /* ---- sharing: the phone's own share menu, with fallbacks where there isn't one ---- */
 let shot=null; const sayT={};
